@@ -1,0 +1,80 @@
+.tour .labtop{border-bottom-color:#d9e3da}
+.demoName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:14px;margin-left:13px;padding-left:21px;border-left:1px solid var(--line)}
+.demoDeck{padding:15px 22px 14px;background:#102e2b;color:#effaf6}
+.demoDeck>.row+.row{margin-top:9px}
+.demoDeck select{color:inherit;min-width:65px;background-color:#234a44;appearance:auto;background-image:none;border-color:#ffffff20;font-size:13px;padding:6px}
+.demoDeck input{accent-color:#ffd794}
+.demoDeck small{color:#bbdbcc;white-space:nowrap}
+.demoDeck .ib{color:white}
+.demoDeck .ib:hover:not(:disabled){background:#2d5750;color:white}
+.demoDeck .mainPlay{color:#1a372e;background:#fed18b;border-radius:50%;height:39px;width:39px}
+.demoDeck .mainPlay:hover:not(:disabled){background:#ffdfa8;color:#21342f}
+.actionLabel{display:flex;align-items:center;font-size:15px;font-weight:600;min-width:0;gap:11px}
+#tourAction{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actionLabel:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffc978;flex-shrink:0}
+.stepPick{padding:16px 12px;background:#f8faf8;border-block-end:1px solid var(--line);gap:2px}
+.stepPick select{flex:1;min-width:0;font-size:14px;border:1px solid var(--line);font-weight:600;color:#145b50;overflow:hidden;text-overflow:ellipsis}
+#demoBody{flex:1;min-height:0;overflow:auto;padding:22px}
+#tourStep h2{margin-block:8px 10px}
+#tourStep p{font-size:14px;color:#39504c;line-height:1.8}
+#tourStep .row{margin:15px 0;gap:5px}
+#tourStep .btn{padding:8px 10px;font-size:13px}
+#tourActions{max-height:31vh;overflow:auto;position:relative;border-top:1px solid var(--line);padding-top:11px}
+#tourActions button{display:flex;align-items:baseline;width:100%;gap:12px;padding:10px;border-radius:8px;font-size:13px;color:#63716c}
+#tourActions button:hover{background:#eff4f0}
+#tourActions button.live{color:#0e6155;background:#e6f4ed}
+#tourActions span{font:12px var(--mono)}
+#tourActions b{font-weight:500}#tourActions .live b{font-weight:650}
+.demoFoot{background:#fbfcf9;padding:13px 22px;border-top:1px solid var(--line)}
+.demoFoot small{font-size:12px}
+.demoSample{display:block;padding:11px 13px;background:#f3f6f2;border-radius:12px;margin-bottom:10px;width:100%;font-size:13px}
+.demoSample small,.demoSample strong{display:block}
+.demoSample strong{margin-top:3px}
+.demoSample:hover{background:#e5f1eb}
+.demoMeter{display:flex;gap:7px 14px;flex-wrap:wrap;margin:9px 0 14px}
+.demoMeter span{display:inline-flex;flex-direction:column;color:var(--sub);font-size:12px}
+.demoMeter b{color:#1d423c;font-size:13px;font-weight:600}
+.demoComplete,.assist{padding:13px 15px;background:var(--light);border-radius:11px;margin:0 0 12px}
+.demoComplete{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.demoComplete .btn{font-size:13px;padding:6px 9px}
+.assist b{font-size:13px;color:#145e51}
+.assist>.btn{font-size:13px;padding:5px 8px;min-height:31px}
+.assist p{margin:6px 0 8px}
+.coachBtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.coachBtns .btn{font-size:13px;min-height:34px;white-space:normal;padding:7px 11px}
+.demoWire{padding:8px 0 12px}
+.demoWire>p{margin-block:10px}
+.demoWire button span{font-variant-numeric:tabular-nums}
+.demoWire .examplePair{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;padding:4px 0}
+.examplePair .btn{padding:3px 7px;min-height:32px;font-size:12px;white-space:normal;text-align:center}
+.examplePair i{text-align:center;color:var(--sub);font-style:normal;font-size:13px}
+.examplePair.ok i{color:var(--accent)}
+.examplePair .pressed{border-color:#edc48e;background:#fff5df}
+@media(max-width:970px){
+ .tour .labtop{min-height:60px;flex-wrap:nowrap}
+ .tour .titleGroup small{display:none}
+ .demoName{margin-left:4px;padding-left:12px}
+ .tour .titleGroup{flex:0 1 auto}
+ .stepPick{padding:9px 6px}
+ #demoBody{padding:15px}
+ .demoFoot{padding:9px 15px}
+ .demoDeck{padding:10px 15px}
+}
+@media(max-width:740px){
+ .tour .labtop{min-height:48px;gap:4px}
+ .demoName{display:none}
+ .tour .labtop>.btn:not(.primary):not(.ib){display:none}
+ .demoFoot{display:none}
+ .demoDeck{padding:7px 12px}
+ .demoDeck>.row+.row{margin-top:3px}
+ .demoDeck .ib,.stepPick .ib{width:31px;min-width:31px;height:32px;min-height:32px;padding:3px}
+ .demoDeck .row{gap:5px}
+ .demoDeck select{min-width:54px;padding:4px}
+ .demoDeck .actionLabel{font-size:13px}
+ .demoDeck small{font-size:11px}
+ .stepPick{padding:6px 8px}
+ .stepPick select{padding-block:6px}
+ #tourStep h2{font-size:17px;margin-block:5px}
+ #tourStep .row{margin-top:9px}
+}
+

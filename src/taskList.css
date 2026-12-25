@@ -1,0 +1,62 @@
+.taskProgress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:21px 8px;gap:0}
+.taskProgress>div{padding:1px 25px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+.taskProgress>div:first-child{border-left:0}
+.taskProgress>div>span{font-size:14px}
+.taskProgress strong{font:600 32px/1.56 var(--mono);color:var(--accent)}
+.taskProgress .track{margin:6px 0}
+.taskFilters{margin:24px 0 17px}
+#taskTabs{gap:6px;margin-top:12px}
+#taskTabs .btn{padding:7px 13px;min-height:34px}
+#taskTabs .on{background:#153f39;color:white;border-color:#153f39}
+#taskTabs .on small{color:#d6efe1}
+#taskCollection{display:grid;gap:20px}
+.taskGroup{padding:23px 25px 12px}
+.taskHeader{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.taskHeader img{width:105px;height:63px;object-fit:cover;border-radius:9px}
+.taskHeader h2{font-size:19px;margin-top:2px}
+.taskGroup section h3{background:#f0f4ef;color:var(--deep);padding:10px 14px;border-radius:9px;font-size:14px;font-weight:600}
+.taskGroup section+section{margin-top:6px}
+.taskLine{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:14px 6px 14px 14px}
+.taskLine+.taskLine{border-top:1px solid #e6eae6}
+.taskText{min-width:0;flex:1}.taskText strong{font-size:14px;font-weight:600}
+.taskResults,.taskCtas,.taskDraft{display:flex;align-items:center;gap:8px}
+.taskScore{display:flex;flex-direction:column;gap:3px;min-width:74px;text-align:center}
+.taskScore b{font:600 15px var(--mono);color:var(--deep)}
+.taskScore small{font-size:12px}
+.taskMiss{font-size:12px;color:#995126;margin-top:5px}
+.taskDraft{flex-wrap:wrap;gap:3px;margin-top:4px}
+.taskDraft .btn{font-size:12px;padding:0 5px;gap:4px;color:var(--accent);min-height:26px}
+.taskDraft .btn svg{width:14px}
+.taskCtas{width:248px;justify-content:flex-end}
+.taskCtas .btn.soft{width:113px;font-size:13px;padding:6px}
+.taskCtas .ib{min-width:32px;min-height:34px;color:var(--sub)}
+.taskCtas .ib:hover{color:var(--accent)}
+@media(max-width:1000px){
+ .taskLine{gap:9px}.taskResults{gap:4px}.taskScore{min-width:60px}.taskCtas{width:225px;gap:4px}
+ .taskProgress>div{padding-inline:16px}
+ .taskGroup{padding:17px 16px 12px}
+}
+@media(max-width:700px){
+ .taskProgress{padding:13px 4px}.taskProgress>div{padding:0 8px}
+ .taskProgress>div>span{font-size:12px}.taskProgress strong{font-size:22px}.taskProgress small{font-size:11px}
+ .taskProgress>div:last-child>small{font-size:10px}
+ .taskLine{display:grid;grid-template-columns:1fr auto;padding:12px 2px}
+ .taskText{grid-column:1/-1}
+ .taskScore{min-width:33px;align-items:start}.taskResults{gap:8px}
+ .taskScore small{font-size:11px}.taskScore b{font-size:13px}
+ .taskCtas{gap:3px;width:auto}.taskCtas .btn.soft{width:auto;min-height:32px;font-size:12px;padding-inline:8px}
+ .taskCtas .ib{padding:3px;min-width:26px}
+ .taskFilters .row{gap:6px}
+ .taskFilters select{max-width:52%}.taskFilters .grow{display:none}
+ .taskFilters>.row>.btn{font-size:13px}
+ #taskTabs .btn{font-size:12px;padding:5px 9px}
+ .taskHeader{gap:10px}.taskHeader img{width:76px;height:52px}
+ .taskHeader h2{font-size:16px}
+}
+@media(max-width:374px){
+ .taskLine{display:flex;flex-wrap:wrap}
+ .taskText{min-width:100%}
+ .taskScore{flex-direction:row;align-items:center}
+ .taskHeader img{display:none}
+}
+

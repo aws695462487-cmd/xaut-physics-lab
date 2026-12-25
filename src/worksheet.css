@@ -1,0 +1,31 @@
+.ws{width:min(1250px,96vw)}
+.ws[open]{display:flex;flex-direction:column}
+.ws-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}
+.ws-layout section{min-width:0}
+.ws-bar,.ws-calc .ws-bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}
+.ws .modalbody,.ws-calc .modalbody{padding:12px 22px 20px}
+.ws-bar small,.ws-tip,.ws-calc small,.ws-diff{color:var(--sub);font-size:13px}
+.ws-bar input[type=number]{width:78px;padding:5px}
+.ws .btn,.ws-calc .btn{padding:7px 10px;min-height:34px}
+.ws-axis{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(95px,.53fr);align-items:center;gap:7px;margin:9px 0}
+.ws-graph{display:grid;align-items:center;text-align:center;min-height:150px;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--sub);touch-action:pan-y;user-select:none;cursor:crosshair}
+.ws-graph svg{width:100%;display:block}
+.ws-tip{margin:6px 0;overflow-wrap:anywhere}
+.ws-summary{padding:12px 15px;background:var(--light);border-radius:12px;font-size:14px;color:var(--ink);line-height:1.85;overflow-wrap:anywhere}
+.ws-summary span{display:block;font-size:13px}
+.ws details{margin-top:12px}
+.ws summary{cursor:pointer;color:var(--accent)}
+.ws-table{overflow:auto;max-height:195px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.ws-raw{max-height:285px}
+.ws-table table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+.ws-table td,.ws-table th{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
+.ws-table th{position:sticky;top:0;background:#edf2ef;z-index:1}
+.ws-table tr.ws-focus{background:#ffefcb}
+.ws-table td:first-child,.ws-table th:first-child{text-align:left}
+.ws-calc{width:min(425px,96vw)}
+.ws-calc input{font:18px var(--mono);width:100%}
+.ws-calc output{display:block;min-height:37px;padding:5px 0;color:var(--accent);overflow-wrap:anywhere}
+.ws-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.ws-keys .btn{min-width:0;padding:7px 1px;font:15px var(--mono);justify-content:center}
+@media(max-width:900px){.ws-layout{grid-template-columns:minmax(0,1fr);gap:8px}.ws .modalbody,.ws-calc .modalbody{padding:8px 12px}.ws-keys .btn{font-size:13px}.ws-bar{gap:5px}.ws-graph{min-height:120px}.ws .btn{font-size:13px}}
+

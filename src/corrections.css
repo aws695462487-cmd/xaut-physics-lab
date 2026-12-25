@@ -1,0 +1,52 @@
+.numberHint{padding:14px 17px;margin:14px 0 5px;color:#79481a;border:1px solid #e8c89f;background:#fffaf1;border-radius:12px}
+.numberHint b,.corrRef .numberHint b{color:#865121;font-size:14px}
+.numberHint p,.corrRef .numberHint p,.explain .numberHint p{color:#604d34;margin:6px 0 0;font-size:14px;line-height:1.65}
+.questionBench{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#f3f6f3;padding:14px 17px;border-radius:13px;margin:13px 0}
+.questionBench .grow{min-width:min(180px,100%);display:flex;flex-direction:column;gap:3px}
+.questionBench b{font-size:14px}
+.questionBench .btn{padding:8px 12px;min-height:33px;font-size:13px}
+@media(max-width:420px){.questionBench{padding:12px}.questionBench .btn{padding-inline:8px}}
+dialog.correctionDialog{width:min(1280px,96vw)}
+.correctionDialog .modalbody{padding:20px 26px 0;position:relative}
+.corrPrompt{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.corrPrompt .tag{margin-right:8px}
+.corrPrompt h3{font-size:18px;margin-top:9px;line-height:1.65}
+.corrGrid{display:grid;grid-template-columns:1fr 1.12fr;gap:26px;margin:20px 0}
+.corrGrid>div{min-width:0}
+.corrBefore{padding-right:25px;border-right:1px solid var(--line)}
+.corrBefore h3 small{margin-left:10px}
+.corrBefore .origText{margin:12px 0}
+.corrBefore .inkImage{display:block;width:100%;border:1px solid var(--line);border-radius:12px}
+.corrRef{margin-top:15px;padding:16px 17px;background:#eff6f1;border-radius:14px}
+.corrRef b{color:#116552;font-size:14px}.corrRef p{margin:8px 0;overflow-wrap:anywhere}
+.corrRef .btn{color:var(--accent);font-size:13px;padding:4px 6px;white-space:normal}
+.corrPhoto,.corrFig{display:block;max-width:100%;border-radius:8px;overflow:hidden;margin:12px auto}
+.corrPhoto{max-height:380px}
+.corrAfter textarea{display:block;width:100%;margin-block:12px 7px;font-size:15px}
+.corrAfter .response{margin:14px 0}
+.corrAfter .blockLabel{margin:15px 0 0}
+.corrAfter>.row .btn{min-height:26px;font-size:13px;padding:3px 6px}
+.corrAfter .rubrics{padding:12px 0}
+.corrChoices{display:grid;gap:8px;margin:14px 0}
+.corrChoices button{display:flex;align-items:baseline;border-radius:10px;padding:12px 14px;gap:12px;border:1px solid var(--line);color:var(--sub)}
+.corrChoices button svg{align-self:center}
+.corrChoices button.selected{border-color:#489580;color:var(--deep);background:#e8f5ed}
+.corrChoices button:hover{color:var(--accent);border-color:#81afa3}
+.corrFoot,.corrAlt{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.corrFoot{position:sticky;bottom:0;border-top:1px solid var(--line);padding:13px 0 16px;background:white;z-index:2}
+.corrAlt{margin-top:14px;font-size:14px;background:#fff3df;border-radius:13px;padding:14px}
+.corrStatus{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#corrList .qList{margin-top:14px}
+#corrList .qList button span:nth-child(2){flex:1}
+.padInk canvas:focus-visible{outline:2px solid #478972;outline-offset:-3px}
+@media(max-width:800px){
+ .corrGrid{display:flex;flex-direction:column;gap:16px}
+ .corrBefore{border:none;padding:0}
+ .corrPrompt h3{font-size:16px}
+ .correctionDialog .modalbody{padding:15px 14px 0}
+ .corrFoot{padding-block:10px}
+ .corrFoot .btn{min-height:34px;font-size:13px;padding-inline:10px}
+ .padInk .btn{font-size:12px}
+ .corrGrid .rubrics{font-size:13px}
+}
+

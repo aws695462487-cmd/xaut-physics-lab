@@ -1,0 +1,25 @@
+{
+  "name": "zhiheng-physics-lab",
+  "version": "2.3.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "build:desktop": "node build.cjs && powershell.exe -NoProfile -ExecutionPolicy Bypass -File launcher/build.ps1",
+    "test": "node tests/checkTour.mjs",
+    "start": "node build.cjs",
+    "build:course": "node build.cjs --course",
+    "package:win": "node scripts/package.cjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "fflate": "0.8.2",
+    "lucide": "^0.544.0",
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "license": "MIT",
+  "description": "知衡 · 西安理工大学大学物理实验（一）三维模拟与练习系统（非官方）"
+}

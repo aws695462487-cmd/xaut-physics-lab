@@ -1,0 +1,26 @@
+.sideCompare{display:grid;gap:11px;overflow-wrap:anywhere}
+.sideCompare>*{min-width:0}
+.sideCompare select{width:100%;min-width:0;font-size:13px;text-overflow:ellipsis}
+.sideCompare .btn{font-size:13px}
+.compareChoices{display:flex;gap:6px}
+.compareChoices .btn{flex:1}
+.cpPhoto,.cpPlayer{position:relative;overflow:hidden;border-radius:11px;background:#172321}
+.cpPhoto{height:clamp(208px,36vh,500px);cursor:grab;touch-action:none}
+.cpPhoto:active{cursor:grabbing}
+.cpPhoto img{height:100%;width:100%;object-fit:contain;user-select:none}
+.cpPlayer{aspect-ratio:4/3}
+.cpPlayer:has(video[style*="rotate(90"]),.cpPlayer:has(video[style*="rotate(-90"]){aspect-ratio:3/4}
+.cpPlayer video{position:absolute;left:50%;top:50%;object-fit:contain;cursor:pointer}
+.cpTransport .row{justify-content:space-between;gap:1px}
+.cpTransport .btn.ib,.sideCompare .row .btn.ib{padding:4px;min-width:26px}
+.cpTransport time{font:13px var(--mono);color:var(--deep)}
+.cpTransport input{margin:8px 0 0;width:100%;accent-color:var(--accent)}
+.cpTransport select{width:66px;padding:5px 20px 5px 7px;font:12px var(--mono)}
+.cpNote,.cpWarn{font-size:13px;background:#edf4ef;color:#34504a;border-radius:8px;padding:9px 11px}
+.cpNote:empty{display:none}.cpWarn{background:#ffefd6;color:#684026}
+.cpChapters button,.cpCam{display:flex;align-items:center;gap:10px;font-size:13px}
+.cpCam select{flex:1}
+.cpChapters button{width:100%;padding:9px 8px;border-bottom:1px solid var(--line);border-radius:5px}
+.cpChapters time{font:13px var(--mono);color:var(--sub)}
+.cpChapters button:hover,.cpChapters button.current{color:var(--deep);background:var(--light)}
+

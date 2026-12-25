@@ -1,0 +1,28 @@
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box}body,p,h1,h2,h3{margin:0}body{font:10.4pt/1.55 "Microsoft YaHei","Segoe UI",sans-serif;color:#172f2c;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:#e3ebe6}
+.page{background:white;page-break-after:always;break-after:page;width:210mm;height:296.8mm;padding:11mm 14mm 9mm;display:flex;flex-direction:column}
+.page:last-child{break-after:auto;page-break-after:auto}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:.4mm solid #296e61;padding-bottom:3mm;flex:none}header svg{width:7.5mm;height:7.5mm}header b{display:flex;align-items:center;gap:2mm;font-size:11pt;color:#0b574b}
+header em{font-size:9pt;font-style:normal;border-left:.25mm solid #bfd0c8;margin-left:1.5mm;padding-left:3mm;color:#40605b;font-weight:400}
+header strong{display:flex;align-items:center;gap:3mm;color:#0d6052;font-size:10pt;letter-spacing:.2mm}header i{font:700 16pt/1.2 "Consolas",monospace;color:#105a50}
+.title{flex:none;display:flex;align-items:center;justify-content:space-between;padding:4.5mm 0 3mm}h1{font-size:18pt;letter-spacing:.1mm;line-height:1.4}h1 span{font-size:11pt;color:#55716c}
+.title aside{font-size:9pt;color:#465c57;white-space:nowrap}
+.note{font-size:9pt;padding:2.2mm 3.3mm;color:#305751;border-left:.75mm solid #2f7764;background:#edf5f1}
+main{display:flex;flex-direction:column;flex:1;min-height:0;margin-top:1mm}.question{padding:3mm 0 2.5mm;display:flex;flex-direction:column;break-inside:avoid;position:relative}
+.question+.question{border-top:.18mm solid #d1ded9}
+.stem{display:flex;align-items:baseline;gap:2.3mm;flex:none}.stem>strong{font:700 12pt "Consolas",monospace;color:#0e695a;min-width:6.5mm}.type{font-size:8.7pt;color:#176452;border:.2mm solid #9abbac;padding:.2mm 1.6mm .4mm;white-space:nowrap;border-radius:1.4mm;min-width:11mm;text-align:center}
+.stem span{font-size:10.4pt;color:#182826;font-weight:500;line-height:1.6}.end{white-space:nowrap;color:#576962;font-size:9.3pt}
+.choices{margin:1.5mm 0 0 9mm;display:grid;grid-template-columns:1fr 1fr;column-gap:3.5mm;row-gap:1.4mm;line-height:1.5;font-size:9.5pt}
+.choices>div{display:flex;gap:1.6mm}.choices b{font-family:Consolas,monospace;color:#306357;min-width:3mm}
+.judge{margin-left:9mm;margin-top:2mm;display:flex;gap:9mm;color:#233c37}
+.blank{margin:2mm 0 0 9mm;flex:1;min-height:10mm;border-bottom:.2mm dotted #9eb1aa}
+.D .blank{min-height:31mm;border:.2mm solid #bdccc5;position:relative;border-radius:1mm}
+.S .blank{min-height:17mm;background:repeating-linear-gradient(to top,transparent 0,transparent 8.75mm,#cad7d0 8.75mm,#cad7d0 9mm)}
+.N .blank{position:relative;min-height:12mm}.answerEnd{position:absolute;right:0;bottom:0;padding:0 0 1mm 6mm;color:#334f49;font-size:9.2pt;background:#fff;white-space:nowrap}
+.practical{display:flex;gap:3mm;padding:2.8mm 3.3mm;border:.25mm solid #b8cdc3;border-radius:1.4mm;align-items:center;font-size:9pt;margin-top:1.5mm}.practical b{color:#0f6553}.practical span{flex:1}.practical small{font-size:8pt;color:#546762}
+footer{display:flex;justify-content:space-between;gap:3mm;padding-top:3mm;line-height:1.4;font-size:8.2pt;color:#516961}
+.key .question{padding:2.7mm 0;flex-grow:1;justify-content:center}.key .stem span{font-weight:650;font-size:10.3pt;color:#123632}
+.keyBody{margin-left:9mm;margin-top:1.6mm;display:flex;align-items:center;gap:3mm}.keyText{flex:1;min-width:0;line-height:1.6;font-size:9.4pt;color:#30443f}.keyText b{font-size:9.8pt}.explain{color:#475854;margin-top:.8mm;font-size:9.2pt}.ref{color:#667c75;font-size:8.2pt;display:flex;gap:2.6mm;white-space:nowrap;margin-top:1.1mm}
+.keyFigure{flex:none;width:57mm;max-height:39mm;display:flex;align-items:center}.keyFigure svg{max-height:38mm}.rubric{margin-top:1.1mm;color:#1d493e;font-size:8.85pt;line-height:1.55}.rubric span{display:block;padding-left:4.1mm;position:relative}.rubric span::before{content:"";position:absolute;width:2.1mm;height:2.1mm;left:0;top:1.28mm;border:.2mm solid #789b8f}
+.key.tight .keyText,.key.tight .explain{font-size:9pt;line-height:1.5}.key.tight .question{padding:1.9mm 0}.key.tight .ref{margin-top:.6mm}.key.tight .keyBody{margin-top:.8mm}.key.tight .rubric{line-height:1.5;font-size:8.5pt}.key.tight .keyFigure{width:53mm}.key .stem .source{margin-left:auto;font-size:8.2pt;font-weight:400;color:#62756f}
+@media screen{.page{margin:18px auto;box-shadow:0 3px 14px #16281327}}

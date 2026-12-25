@@ -1,0 +1,42 @@
+.rubrics{display:grid;gap:8px;background:#ffffffad;border:1px solid #c9b58345;border-radius:10px;color:var(--ink);padding:14px 16px;margin:14px 0 12px;font-size:14px}
+.rubrics label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;color:var(--ink)}
+.rubrics input[type=checkbox]{width:16px;height:16px;margin:4px 0 0;flex:0 0 16px;accent-color:var(--accent)}
+.rubrics label:has(:checked){color:var(--accent)}
+.rubrics small{font-weight:400}
+.sampleReadouts{display:flex;flex-wrap:wrap;font-size:12px;column-gap:12px;row-gap:5px;border-radius:8px;padding:9px 10px;background:#ebf3ee;color:var(--sub);margin-bottom:10px}
+.sampleReadouts b{color:var(--deep);font:600 13px var(--mono)}
+.roundBanner{display:flex;align-items:center;gap:20px;justify-content:space-between;border:1px solid #cddfd5;padding:20px 26px;background:linear-gradient(105deg,#e3f3eb,#f2f5e6);border-radius:17px;margin-bottom:20px}
+.roundBanner p,.roundHistory p{font-size:14px;color:#475f58;margin:5px 0 0}
+.roundBanner .roundSign{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#ffffffe0;color:var(--accent);flex-shrink:0}
+.roundBanner .grow{flex:auto}
+.roundHistory{margin-top:20px}
+.roundHistory .turn{padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.roundHistory .turn:last-child{border-bottom:0;padding-bottom:0}
+.roundHistory .turn b{display:block}
+.roundHistory .turn .turnMarks{min-width:100px;padding-inline:5px}
+.roundCards{align-items:stretch}
+.roundCards .panel{display:flex;flex-direction:column;gap:12px}
+.roundCards .panel h2~p,.roundCards .panel .score{margin:0}
+.roundCards .score{display:flex;align-items:baseline;gap:8px}
+.roundCards .track{margin-block:3px}
+.roundCards p{font-size:14px;color:var(--sub)}
+.roundCards .row:last-child{margin-top:auto}
+.roundCards .taskImage{height:128px;object-fit:cover;object-position:50% 54%;border-radius:10px}
+.roundTarget{font-size:15px;text-align:left;white-space:normal;color:var(--ink);display:flex;gap:12px;align-items:center;width:100%;padding-block:14px;border-bottom:1px solid var(--line)}
+.roundTarget:last-child{border-bottom:0;padding-bottom:0}
+.roundTarget small{display:block}.roundTarget:hover{color:var(--accent)}
+.roundTarget span:not(.tag){min-width:0;flex:1}
+@media(max-width:760px){
+ .roundBanner{flex-wrap:wrap;padding:17px;gap:13px}
+ .roundBanner .roundSign{display:none}
+ .roundHistory .turn{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+ .roundHistory .turn .grow{grid-column:1/-1}
+ .roundHistory .turn .turnMarks{min-width:0;padding:0;font-size:14px}
+ .roundHistory .turn .btn{font-size:13px}
+ .rubrics{padding:12px}
+}
+
+.bundleHint{margin:-5px 0 15px;font-size:14px;color:var(--sub)}
+.resumeBundle{display:flex;align-items:center;gap:6px;font-size:13px;width:fit-content;max-width:100%;color:var(--deep);font-weight:600;margin-top:7px;background:#e8f5ec;border-radius:8px;padding:5px 10px}
+.resumeBundle:hover{background:#d2ecde}
+@media(max-width:410px){.resumeBundle{font-size:12px;gap:3px;padding:5px 7px}.resumeBundle svg:last-child{display:none}}

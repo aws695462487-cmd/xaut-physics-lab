@@ -1,0 +1,17 @@
+.repairSummary{display:grid;grid-template-columns:minmax(190px,.6fr) 1.6fr;gap:40px;margin-bottom:24px;align-items:center}
+.repairSummary .track{margin-top:8px}
+.repairSummary p{color:var(--sub)}
+.repairGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.repairCard{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:left}
+.repairCard:hover{border-color:#98bfae;background:#fafffc;transform:translateY(-2px)}
+.repairCard h3{font-weight:650;margin-top:6px;font-size:17px}
+.repairCard>p{color:var(--sub);font-size:14px;line-height:1.65;flex:1;margin:0 0 8px}
+.repairCard svg{color:var(--accent)}
+.repairCard>.row:last-child{padding-top:13px;border-top:1px solid var(--line)}
+.faultTitle{font-size:18px;margin:9px 0}
+.faultTitle~.row{margin-top:13px}
+#panel .faultTitle~.callout{margin-top:15px}
+.repairResult .timeline{margin-top:7px}
+@media(max-width:1200px){.repairGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.repairSummary,.repairGrid{grid-template-columns:minmax(0,1fr);gap:12px}.repairSummary p{margin-block:0!important}.labtop>.demoName{font-size:12px}}
+

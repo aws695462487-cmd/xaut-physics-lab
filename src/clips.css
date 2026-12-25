@@ -1,0 +1,100 @@
+.clipGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(298px,25vw,380px);align-items:start;gap:22px}
+.clipLesson{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr);scroll-margin-top:12px}
+.clipFilm{background:#12312e;color:#fbfffa;border-radius:17px;overflow:hidden;box-shadow:0 10px 20px #15372f10;min-width:0}
+.clipMeta{padding:13px 19px;gap:5px}.clipMeta small{font-size:12px;color:#b1cbc3}.clipMeta h3{font-size:18px;color:inherit;line-height:1.5;margin-top:1px}
+.clipFilm .btn{background:none;color:#e2efe8;border:none;font-size:13px;padding:7px;min-height:34px;white-space:nowrap}
+.clipFilm .btn:hover,.clipFilm .btn.on{background:#33554e;color:#fff}.clipFilm .btn.on{color:#ffda95}.clipFilm .btn.ib{width:34px}
+.clipStage{height:clamp(285px,39vh,510px);position:relative;background:#061615;isolation:isolate;overflow:hidden;cursor:pointer}
+.clipFilm:fullscreen{display:flex;flex-direction:column;border-radius:0}.clipFilm:fullscreen .clipStage{flex:1;min-height:0}
+.clipStage video{object-fit:contain;display:block;position:absolute;top:50%;left:50%}
+.clipStage .btn.clipOverlay{width:58px;height:58px;background:#12312edb;position:absolute;left:50%;top:50%;border-radius:50%;margin:-29px 0 0 -29px;color:#fff;border:1px solid #ffffff8c;box-shadow:0 3px 12px #0003;backdrop-filter:blur(5px)}
+.clipStage .btn.clipOverlay svg{width:25px;height:25px}.clipStage .btn.clipOverlay:hover{background:var(--accent)}
+.clipSeek{display:flex;align-items:center;gap:10px}.clipSeek time{font:12px var(--mono);color:#d0e3de}
+.clipSeek input[type=range]{accent-color:#f4c575;flex:1;height:14px}
+.clipBar{padding:6px 17px 10px}.clipBar .row{gap:4px}.clipBar select{background:transparent;color:#eefff4;border:1px solid #42645e;padding:4px 5px;appearance:auto;font-size:12px}.clipBar option{color:var(--ink);background:white}
+.clipQ{padding:17px 21px}.clipQ .row{min-height:25px}.clipQ small{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:1px}
+.clipQ .btn{min-height:24px;padding:0 6px;font-size:13px}.clipQ h3{font-size:17px;line-height:1.6;margin:6px 0 11px}
+#clipWatch{color:var(--muted);font-size:12px}.clipChoices{display:grid;gap:7px}
+.clipChoices button{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;gap:11px;padding:8px 12px;color:var(--ink);min-height:41px;font-size:14px}
+.clipChoices button span,.clipLine>span{display:grid;place-items:center;color:var(--sub);width:24px;height:24px;font:600 13px var(--mono);border-radius:7px;flex-shrink:0;background:var(--bg)}
+.clipChoices button b{flex:1;font-weight:500}.clipChoices button:disabled{opacity:.85}.clipChoices button:not(:disabled):hover,.clipChoices button.ok,.clipFeedback{background:#edf7f2;color:var(--deep);border-color:#a0ceba}
+.clipChoices button.ok span,.clipLine.now>span{background:var(--accent);color:white}
+.clipChoices button.bad,.clipFeedback.bad{border-color:#eac7b8;color:#9d412b;background:#fef4ee}.clipChoices button.bad span{background:#b85438;color:white}
+.clipFeedback{border-radius:10px;padding:12px 16px;font-size:14px;margin-top:12px;line-height:1.85;scroll-margin:32px}
+.clipFeedback .btn{display:inline-flex;margin-left:5px}.clipLinks{padding-bottom:8px}
+.clipIndex{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;padding:21px 18px;position:sticky;top:16px}
+.clipIndex h2{font-size:19px}.clipIndex .clipTabs{display:flex;gap:3px;padding:3px;background:#f3f6f3;border-radius:10px}
+.clipTabs .btn{flex:1;padding:6px 3px;min-height:33px;font-size:13px}.clipTabs .btn.soft{background:white;box-shadow:0 1px 5px #1a423518}
+.clipIndex select{padding-top:7px;padding-bottom:7px}.clipIndex .track{margin-top:7px}
+#clipProgress b{font:600 13px var(--mono);color:var(--accent)}
+.clipItems{overflow-y:auto;overscroll-behavior:contain;max-height:clamp(285px,calc(100vh - 402px),670px);display:grid;gap:3px;grid-template-columns:minmax(0,1fr);padding-right:3px}
+.clipLine{display:flex;align-items:center;gap:11px;width:100%;border-radius:11px;padding:10px}
+.clipLine.now{background:var(--light);color:var(--deep)}.clipLine:hover{background:#f3f7f4}
+.clipLine>div{flex:1;min-width:0}.clipLine b{font-size:14px;display:block;font-weight:600}.clipLine small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin-top:3px;font-size:12px}
+.clipLine em{color:var(--accent)}.clipLine em.miss{color:var(--warn)}.clipIndex>p{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--sub)}
+@media(max-width:1220px){.clipGrid{grid-template-columns:minmax(0,1fr) 294px;gap:16px}.clipIndex{padding:17px 14px}.clipMeta{padding:12px 14px}.clipQ{padding:16px}.clipQ h3{font-size:16px}}
+@media(max-width:980px){.clipGrid{grid-template-columns:minmax(0,1fr)}.clipIndex{position:static}.clipItems{max-height:420px;grid-template-columns:repeat(2,minmax(0,1fr))}.clipLesson{scroll-margin-top:65px}.clipStage{height:clamp(245px,48vw,375px)}}
+@media(max-width:610px){.clipHeading{gap:10px}.clipItems{grid-template-columns:minmax(0,1fr)}.clipLesson{gap:10px}.clipStage{height:clamp(190px,56vw,300px)}.clipMeta h3{font-size:16px}.clipMeta small{font-size:11px}.clipMeta{position:relative;display:block;padding:10px 13px}.clipMeta .btn{position:absolute;right:6px;bottom:5px;font-size:12px}.clipBar{padding:4px 9px 8px}.clipFilm .clipBar .btn{padding:4px;font-size:12px}.clipBar .btn.ib{width:30px}.clipBar .row{gap:1px}.clipBar select{padding:4px 3px}.clipLinks .row{gap:4px}.clipLinks .btn{font-size:13px;padding:7px 10px}.clipQ .clipChoices button{font-size:13px;padding:8px;gap:8px}.clipQ{padding:14px}}
+@media(max-width:398px){.clipLinks .btn{padding:6px 8px}.clipLinks .btn svg,.clipBar [data-act=clipLoop] svg,.clipMeta .btn svg{display:none}.clipBar .btn.ib{width:28px}.clipMeta small{font-size:10px}.clipMeta h3{font-size:14px}.clipLesson .clipFilm .clipBar .btn{padding:2px}.clipFeedback{padding:10px}.clipBar select{padding:3px 1px}}
+
+/* Independent practice player */
+.edition{display:flex;gap:4px;background:#edf5f1;padding:3px;border-radius:10px}
+.edition .btn{flex:1;min-height:30px;padding:4px;font-size:13px;color:#166255;border-color:transparent;background:transparent}
+.edition .btn[aria-pressed=true]{background:#126d5f;color:white}
+.cinema .segments{gap:8px;overflow:auto}
+.cinema .segments>*:not(.ch){flex-shrink:0}
+.cinema .segments .ch{margin-top:0;min-height:85px}
+.labtop [data-act=follow]{white-space:nowrap;flex-shrink:0;padding:6px 10px}
+.follow{position:fixed;z-index:90;max-width:100vw;max-height:100dvh;overflow:auto;background:white;box-shadow:0 7px 32px #09282142,0 0 0 1px #13382f26;border-radius:12px;overscroll-behavior:contain}
+.followBar{display:flex;align-items:center;background:#0e544b;color:white;cursor:move;touch-action:none;user-select:none;padding:2px 5px}
+.followBar strong{display:flex;align-items:center;gap:7px;margin:0 auto 0 6px;font-size:13px}
+.followBar .ib,.follow .videoControls .ib{min-height:29px;min-width:29px;padding:4px;color:white;border:0;background:transparent}
+.follow .ib:hover,.follow .ib.active{background:#ffffff30}
+.followBar [data-act=miniPlay],.follow.folded .player,.follow.folded .followGrip,.follow.folded :is([data-act=larger],[data-act=smaller]),.follow .ch{display:none}
+.follow.folded{width:190px!important}
+.follow.folded [data-act=miniPlay]{display:flex}
+.follow .player{display:flex;flex-direction:column;height:auto}
+.follow .film:not(:fullscreen) .boxVideo{flex:none;aspect-ratio:16/9;max-height:calc(100dvh - 200px)}
+.follow .segments{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px 18px 6px 6px}
+.follow .segments select{min-width:0;font-size:12px;padding:4px 19px 4px 6px;background-position:right 4px center;min-height:31px}
+.follow .edition{grid-column:1/-1;grid-row:1}
+.follow .videoControls{display:grid;grid-template-columns:repeat(3,1fr) auto repeat(3,1fr);padding:3px 6px 5px;gap:1px}
+.follow .videoControls input{grid-row:1;grid-column:2/7;width:100%;margin:0}
+.follow .videoControls time{grid-row:1;font-size:11px}
+.follow .videoControls :is([data-act=back],[data-act=forward],time:last-of-type){display:flex}
+.follow .videoControls select{min-height:29px;padding:2px;width:65px}
+.follow .videoHint{min-height:0;padding:5px}
+.followGrip{position:absolute;right:0;bottom:0;width:18px;height:18px;background:repeating-linear-gradient(135deg,transparent 0 3px,#62847d 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%);cursor:nwse-resize;touch-action:none}
+@media(max-width:1160px){.labtop [data-act=follow]{padding-inline:6px;font-size:12px}.labtop [data-act=follow] svg{display:none}}
+@media(max-width:520px){.labtop [data-act=follow]{width:37px;white-space:normal;padding:1px;line-height:1.1}}
+@media print{.follow{display:none}}
+
+.follow .dockButton{font-size:12px;min-height:25px;padding:2px 8px;margin-right:4px;background:#ffffff18;color:#fff;border:1px solid #ffffff54}
+.follow.folded .dockButton,.follow.pinned .chapterChoice{display:none}
+.follow.pinned{border-radius:0;border-right:1px solid var(--line);box-shadow:none;display:flex;flex-direction:column;overflow:hidden}
+.follow.pinned .player{flex:1;min-height:0}
+.follow.pinned .film{flex:none}
+.follow.pinned .segments{display:flex;flex:1;flex-direction:column;min-height:0;padding:10px;gap:9px;overflow:auto}
+.follow.pinned .segments select{flex:none;font-size:14px;width:100%}
+.follow.pinned .ch{display:block;flex:1;overflow-y:auto;min-height:76px}
+.follow.pinned .ch button{width:100%;text-align:left}
+.follow.pinned .followGrip{height:45px;cursor:ew-resize}
+
+.fsSwitch{display:none}
+.film:fullscreen .fsSwitch:not([hidden]){position:absolute;top:16px;right:20px;display:block;z-index:9;opacity:.55}
+.film:fullscreen .fsSwitch:hover{opacity:1}
+.edition[hidden]{display:none!important}
+.clipMeta .edition{min-width:210px}
+
+.cinema .boxVideo .bigPlay,.follow .boxVideo .bigPlay,.clipStage .clipOverlay{top:7px;left:7px;bottom:auto;right:auto;transform:none;border-radius:50%;color:#fff;background:#071923c9;border:1px solid #ffffff70;display:flex;align-items:center;justify-content:center;font-size:0;gap:0;min-width:0;min-height:0;width:32px;height:32px;padding:5px}
+.boxVideo .bigPlay svg,.clipStage .clipOverlay svg{width:18px;height:18px}
+.boxVideo .bigPlay[hidden],.clipStage .clipOverlay[hidden]{display:none!important}
+
+/* Keep subtitles horizontal when a source recording needs a quarter-turn. */
+.boxVideo,.clipStage,.cpPlayer{container-type:inline-size}
+.spokenLine{position:absolute;z-index:5;bottom:4%;left:3%;right:3%;text-align:center;color:#fff;pointer-events:none;font:600 clamp(14px,2.8cqw,38px)/1.55 "Microsoft YaHei",sans-serif;text-shadow:0 1px 3px #000;text-wrap:balance}
+.spokenLine span{background:#04090ce0;border-radius:5px;padding:.1em .42em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+button.subtitleSwitch{position:absolute;z-index:6;top:9px;left:52px;min-height:26px;padding:4px 9px;color:white;background:#091619bd;border:1px solid #ffffff61;border-radius:7px;font-size:12px;line-height:1.4;cursor:pointer}
+.cpPlayer button.subtitleSwitch{left:8px}
+button.subtitleSwitch:hover,button.subtitleSwitch:focus-visible{background:#0e6a59}
+.spokenLine[hidden],button.subtitleSwitch[hidden]{display:none!important}

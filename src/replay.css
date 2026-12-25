@@ -1,0 +1,32 @@
+.traceLink{color:var(--accent);text-align:left;overflow-wrap:anywhere}.traceLink:hover{text-decoration:underline}
+.replayLab .stepPick>.btn{color:var(--accent);min-width:fit-content;padding:6px 11px}
+#traceInfo{color:var(--ink);font-size:14px}
+#traceInfo h3{font-size:18px;margin:10px 0;overflow-wrap:anywhere}
+#traceInfo time{color:var(--sub)}
+#traceInfo .btn{padding:4px 6px;min-height:30px;font-size:13px;color:var(--accent);white-space:normal}
+#traceInfo details{margin:12px 0 14px;padding:12px 14px 14px;background:#fff6e8;border-radius:11px;border:none}
+#traceInfo summary{color:#8a5022}
+#traceInfo details p{margin:6px 0 0;color:#704925;font-size:13px;line-height:1.65}
+.traceTable{font-size:13px;border-radius:10px;overflow:hidden;margin:12px 0;border:1px solid var(--line)}
+.traceTable>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.traceTable>div>*:nth-child(n+2){text-align:right}
+.traceTable>div:first-child{background:#f1f5f2}
+.traceTable>div:last-child{border:none}
+.traceTable>div.off{color:#934113;background:#fff4e2;font-weight:600}
+.traceOK{margin-bottom:12px;font-size:13px;color:var(--accent)}
+.replayLab #demoBody{padding-block:18px}
+.replayLab #tourActions{max-height:38vh;padding-top:7px}
+.replayLab #tourActions .traceBad svg{color:#b66830;margin-left:auto;align-self:center}
+.replayLab #tourActions b{overflow-wrap:anywhere;word-break:normal}
+.replayLab #tourActions .traceBad:not(.live){color:#92552b}
+@media(max-width:740px){.replayLab .demoDeck>.row:first-child{flex-wrap:nowrap}.replayLab .labtop>.titleGroup strong{max-width:28vw}.replayLab #demoBody{padding-block:12px}.replayLab #tourActions{max-height:30vh}}
+@media screen and (min-width:800px) and (max-height:900px){
+ .recallQuestion{margin:18px 0}.recallQuestion h2{font-size:21px;margin-top:7px}
+ .recallTest{padding:24px 30px}.recallAnswer{padding:14px 18px;margin-bottom:15px}.recallAnswer p{font-size:16px;line-height:1.75;margin-bottom:10px}
+ .recallFig{max-width:clamp(275px,41vh,350px)}.recallFooter{margin-top:6px}
+}
+.recallLead+.sectionhead+.practicegrid .practiceCard{display:flex;flex-direction:column;align-items:stretch}
+.recallLead+.sectionhead+.practicegrid .practiceCard .track{margin-top:auto}
+.recallLead+.sectionhead+.practicegrid .practiceCard h3{font-size:17px;line-height:1.5;text-wrap:balance}
+.recallLead+.sectionhead+.practicegrid .practiceCard small:first-of-type{margin-bottom:15px}
+
