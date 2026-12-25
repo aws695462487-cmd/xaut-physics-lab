@@ -1,3 +1,5 @@
+**本项目采用的资料和教学视频均来自青橘社区（情报总橘）。**
+
 # 知衡 · 西安理工大学大学物理实验（一）
 
 [下载 Windows 版](https://github.com/aws695462487-cmd/xaut-physics-lab/releases/latest) · [学生使用手册](docs/usage.md) · [开发与构建](docs/development.md) · [反馈问题](https://github.com/aws695462487-cmd/xaut-physics-lab/issues)
