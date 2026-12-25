@@ -26,7 +26,7 @@ try {
        '/win32icon:launcher\mark.ico','/win32manifest:launcher\app.manifest',
        '/resource:launcher\view.htm,Home','/resource:使用指南.html,Guide','/resource:static\app.js,Client',
        '/resource:static\style.css,Style','/resource:static\mark.svg,Mark',
-       '/out:知衡.exe','launcher\Program.cs','launcher\Resources.cs','launcher\LabWindow.cs','launcher\SelfTest.cs'
+       '/out:知衡.exe','launcher\Program.cs','launcher\Resources.cs','launcher\LabWindow.cs','launcher\SelfTest.cs','launcher\CodexCoach.cs','launcher\AssistantMailbox.cs','/resource:assistant.json,AssistantSpec'
     )
     & $compiler @options
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }

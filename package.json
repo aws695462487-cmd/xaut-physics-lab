@@ -1,11 +1,11 @@
 {
   "name": "zhiheng-physics-lab",
-  "version": "2.3.0",
+  "version": "2.4.1",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
     "build:desktop": "node build.cjs && powershell.exe -NoProfile -ExecutionPolicy Bypass -File launcher/build.ps1",
-    "test": "node tests/checkTour.mjs",
+    "test": "node tests/checkTour.mjs && node tests/assistant.mjs",
     "start": "node build.cjs",
     "build:course": "node build.cjs --course",
     "package:win": "node scripts/package.cjs"

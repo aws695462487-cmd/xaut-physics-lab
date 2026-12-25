@@ -72,7 +72,7 @@ function field(c,w,h,s,o){
  if(o.spot){
   c.translate(o.dx*4,-o.dy*3.9);if(s.roll)c.rotate(Math.PI/2)
   const defocus=Math.hypot(o.focus,Math.abs(s.tube-60),o.eye*.74)*.40
-  const width=s.width*66,flux=Math.min(1,s.width*10)*(s.item===2?[1,.96,.87][Math.abs(o.order)]:1)
+  const width=s.width*72,flux=Math.min(1,s.width*10)*(s.item===2?1/(1+.035*o.order**2):1)
   c.globalAlpha=flux
   halo(c,0,0,148+width,'#ff9b108f')
   blur(6+defocus);c.fillStyle='#ff8a00';c.fillRect(-width*.5-4,-68,width+8,136)

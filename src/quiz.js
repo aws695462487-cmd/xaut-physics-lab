@@ -141,7 +141,7 @@ export function quizHub(el){
   }
  })
 }
-function grade(s,id,val){
+export function grade(s,id,val){
  const prev=s.marks[id],now=s.exam&&prev==null?Math.min(Date.now(),s.end):Date.now()
  if(val===true&&!filled(s,id)||val===prev)return
  s.marks[id]=val

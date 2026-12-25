@@ -34,7 +34,21 @@ function calc(rows,v,t){
  label:t?'普朗克常量 / (10⁻³⁴ J·s)':'遏止电压大小 / V',tol:t?.05:.004,result:t?points.length===5?h:null:groups[0].ok?-groups[0].c:null,
  text:(sets.length>1?'光路设置发生变化，按同一距离/光阑/偏心量分组，取完成度最高的 '+id+'。\n':'')+groups.map(q=>q.w+' nm · 近零负 '+q.n+'，正 '+q.m+(q.sparse?'，过零区间太宽，按约 0.01 V 补点':q.c===null?'，尚未包住零点':'，U₀ ≈ '+q.c.toFixed(4)+' V')+(q.ok?' ✓':'')).join('\n')+(points.length===5?'\nUs = '+slope.toFixed(5)+' × (ν/10¹⁴ Hz) '+intercept.toFixed(4)+' V，R² = '+r2.toFixed(5)+'，h ≈ '+h.toFixed(3)+' × 10⁻³⁴ J·s':'')}
 }
-export default function make(v=0,t=0){
+export default function make(v=0,t=0,profile=''){
+ const yellow=profile==='yellow',selected=yellow?577:405
+ const targets=[-1.5,-1,-.5,0,.5,1,1.5]
+ function scan(rows){
+  const bySetup=new Map()
+  for(const r of good(rows)){
+   const id=settings(r.s)
+   if(!bySetup.has(id))bySetup.set(id,new Map())
+   const u=targets.find(b=>Math.abs(b-r.v[1])<.005)
+   if(u!=null)bySetup.get(id).set(u,r.v[2])
+  }
+  const best=[...bySetup.values()].sort((a,b)=>b.size-a.size)[0]||new Map()
+  const points=targets.filter(q=>best.has(q)).map(q=>[q,best.get(q)])
+  return {text:'577 nm 伏安特性 · 同一光路已记录 '+points.length+' / 7 点。按电压从小到大作图。',label:'U = 1.5 V 时光电流 / μA',result:points.length===7?best.get(1.5):null,tol:1e-9,plot:{x:'U / V',y:'I / μA',points,line:true}}
+ }
  const controls={power:sel('主机电源',d,['关','开']),lamp:sel('汞灯电源',g,['关','开']),wave:sel('滤光轮',g,['0 · 挡光',...wave.slice(1).map(w=>w+' nm')]),stop:sel('光阑',g,['关闭','1','2','3','4'],4),dist:num('管灯间距',g,160,400,1,'mm',260),align:num('横向偏心',g,-12,12,.5,'mm'),range:sel('电流倍率 / A',d,scale,3),span:sel('电压量程',d,['−2 至 30 V','±2 V']),zero:num('调零旋钮',d,-100,100,.1,'格',34,.5),...v?{coarse:num('电压粗调',d,-2,30,.01,'V',0,.03),fine:num('电压微调',d,-.1,.1,.001,'V')}:{test:sel('状态',d,['测试','调零']),volts:num('电压设定',d,-2,30,.001,'V',0,.01),up:btn('▲ 增压',d),down:btn('▼ 减压',d)}}
  function evaluate(s){
  const issues=[],w=wave[s.wave],{ok,connected,crossed}=inspectPairs(s,pairs),light=s.lamp&&!s.cool&&s.warm>=5
@@ -57,20 +71,20 @@ export default function make(v=0,t=0){
  if(!s.lamp)issues.push('汞灯熄灭。')
  if(s.cool)issues.push('汞灯冷却中，避免频繁开关。')
  else if(s.lamp&&!light)issues.push('待汞灯预热，光电流尚不稳定。')
- if(!t&&w&&w!==405)issues.push('本题指定 405 nm 滤片。')
+ if(!t&&w&&w!==selected)issues.push('本题指定 '+selected+' nm 滤片。')
  if(!w)issues.push('0 位挡光，仅能测本底。')
  if(!s.stop)issues.push('光阑关闭，滤片透光也无法产生光电流。')
  if(Math.abs(s.align)>=7)issues.push('光束偏离通光孔，调横向偏心使光路对中。')
  if(s.test)issues.push('调零状态断开光电信号，调好后返回测试。')
  if(over||sat)issues.push((over?'电压':'电流')+'超量程。'+(v?'前导 1 表示溢出。':'连续 9 表示溢出。')+'调整偏压或换量程。')
  if(!s.span)issues.push('粗档分辨率 0.1 V，切换至 ±2 V 精测。')
- if(s.range!==5)issues.push('当前电流档为 '+scale[s.range]+' A，过零测量需用 10⁻¹³ A 档重新调零。')
- if(ok&&w&&s.power&&!s.test&&u>=0)issues.push('当前未施加反向偏压。减小电压，寻找负偏压下电流变号的位置。')
+ if(!yellow&&s.range!==5)issues.push('当前电流档为 '+scale[s.range]+' A，过零测量需用 10⁻¹³ A 档重新调零。')
+ if(!yellow&&ok&&w&&s.power&&!s.test&&u>=0)issues.push('当前未施加反向偏压。减小电压，寻找负偏压下电流变号的位置。')
  if(!s.ready)issues.push(s.age<2?'放大器尚未稳定。':'尚未完成本底调零。')
- return {readings:[['电压',s.power?U+' V':'—'],['电流',s.power?I+' × '+scale[s.range]+' A':'—'],['放大器',s.age<2?'未稳':s.ready?'已调零':'待调零'],['汞灯',s.cool?'冷却 '+Math.ceil(s.cool)+' s':s.lamp?light?'稳定':Math.floor(s.warm*20)+'%':'关'],['滤光轮',w?w+' nm':'挡光']],issues,U,I,flux,values:[w||null,s.power&&!over?u:null,s.power&&!sat?n*factor:null],valid:!!((t||w===405)&&s.ready&&ok&&s.power&&light&&flux&&!s.test&&!over&&!sat&&s.span&&s.range===5&&u<0)}
+ return {readings:[['电压',s.power?U+' V':'—'],['电流',s.power?I+' × '+scale[s.range]+' A':'—'],['放大器',s.age<2?'未稳':s.ready?'已调零':'待调零'],['汞灯',s.cool?'冷却 '+Math.ceil(s.cool)+' s':s.lamp?light?'稳定':Math.floor(s.warm*20)+'%':'关'],['滤光轮',w?w+' nm':'挡光']],issues,U,I,flux,values:[w||null,s.power&&!over?u:null,s.power&&!sat?(yellow?+(n*factor*1e-7).toPrecision(9):n*factor):null],valid:!!((t||w===selected)&&s.ready&&ok&&s.power&&light&&flux&&!s.test&&!over&&!sat&&s.span&&(yellow||s.range===5&&u<0))}
  }
- return {variants:['XD-P3 · 绿字按键式','DH-GD-1 · 红字旋钮式'],tasks:['405 nm 伏安曲线','五色光测普朗克常量'],
- goal:(t?'依次测 365、405、436、546、577 nm 遏止电压，拟合 h。c = 2.99792458×10⁸ m/s，e = 1.602176634×10⁻¹⁹ C。':'用 405 nm 紫光测伏安曲线，求遏止电压。')+'固定光路，用 10⁻¹³ A 档，每色在过零前后 0.15 V 内取至少 10 点，'+(v?'正负各至少 3 点。':'至少 7 负、3 正。'),
+ return {variants:['XD-P3 · 绿字按键式','DH-GD-1 · 红字旋钮式'],tasks:[selected+' nm 伏安曲线','五色光测普朗克常量'],
+ goal:yellow?'选 577 nm 滤片，保持光路不变，按卷面给出的七个电压测量。电流换算为 μA。':(t?'依次测 365、405、436、546、577 nm 遏止电压，拟合 h。c = 2.99792458×10⁸ m/s，e = 1.602176634×10⁻¹⁹ C。':'用 405 nm 紫光测伏安曲线，求遏止电压。')+'固定光路，用 10⁻¹³ A 档，每色在过零前后 0.15 V 内取至少 10 点，'+(v?'正负各至少 3 点。':'至少 7 负、3 正。'),
  theory:'负偏压抑制光电子。异号点间 U₀ ≈ U₁ − I₁(U₂−U₁)/(I₂−I₁)，Us = |U₀|。ν = c/λ，c = 2.99792458×10⁸ m/s。eUs = hν − W。横轴 ν/10¹⁴ Hz 时，h = e × 斜率 /10¹⁴，e = 1.602176634×10⁻¹⁹ C。理想遏止电压取决于频率及阴极材料，光强影响光电流。',
  limitations:'参考实拍 415、419、420 及两版演示。回忆卷的 402 nm 在此取常用汞线 405 nm，滤轮标称及两管有效逸出功部分推定。光阑用档位，导轨为等效距离。滤片反光用示意色标出通光状态，365 nm 紫外线不可见。本练习要求从最近负电流点到最近正电流点之间，相邻采样电压间隔均不超过 0.03 V。预热 5 分钟压缩至 5 秒，冷却压缩至 3 秒。经验伏安曲线包含反向本底，未模拟光谱展宽。',
  onBench(s){s.zero=Math.round(400+150*jitter(s,322))/10;s.dist=Math.round(260+28*jitter(s,323))},
@@ -84,7 +98,7 @@ export default function make(v=0,t=0){
  if(key==='lamp'&&s.lamp&&s.cool>0)s.lamp=0
  if(key==='lamp'&&!s.lamp){s.cool=s.warm>0?3:s.cool;s.warm=0}
  if(key==='up'||key==='down')s.volts=+clamp(s.volts+(key==='up'?1:-1)*(s.span?.001:.1),-2,30).toFixed(3)
- if(['power','wires','range','zero'].includes(key))s.ready=false
+ if(['power','wires',...(yellow?[]:['range']),'zero'].includes(key))s.ready=false
  if(key==='power')s.age=0
  },
  tick(s,dt){
@@ -94,8 +108,9 @@ export default function make(v=0,t=0){
  else if(s.lamp)s.warm=Math.min(5,s.warm+dt)
  if(!s.ready&&s.power&&s.age>=2&&s.range===5&&circuit(s,pairs)&&Math.abs(zeroOffset(s))<(v?.05:.5)&&(v?!s.wave&&s.span&&s.coarse+s.fine>=-2&&s.coarse+s.fine<=-1.95:s.test))s.ready=true
  return old!==[s.age,s.warm,s.cool,s.ready].join()
- },evaluate,columns:['λ / nm','U / V','I / 10⁻¹³ A'],analyze:r=>calc(r,v,t),
+ },evaluate,columns:['λ / nm','U / V',yellow?'I / μA':'I / 10⁻¹³ A'],analyze:r=>yellow?scan(r):calc(r,v,t),
  check(s,o,r){
+ if(yellow)return [['接线与预热','检查 A、K、I 以及汞灯。',!!s.power&&s.warm>=5&&circuit(s,pairs),'lamp'],['本底调零','先在 10⁻¹³ A 档调零。',s.ready,'zero'],['黄光测量','选 577 nm 及 ±2 V，注意电流倍率。',!!o.valid,'wave'],['伏安曲线','固定光路，记录七组电压和电流。',scan(r).result!=null,'wave']]
  const {groups,id}=calc(r,v,t)
  const precision=o.valid&&(!id||settings(s)===id)
  return [['接线与预热','检查背面 A、K、I 对接，开主机和汞灯，等预热完成。',!!s.power&&s.warm>=5&&circuit(s,pairs),'lamp'],['本底调零',v?'电流档旋至 10⁻¹³，选 ±2 V，滤轮置 0，粗调约 −2 V 后旋调零钮使右表为 0.0。':'选 10⁻¹³ A 档，按调零键，旋调零钮使左表为 0。',s.ready,'zero'],['精测状态','测试态，电压 ±2 V，选通目标光，调负偏压至电流可读。'+(id?'保持原距离/光阑/偏心量 '+id+'。':'建议光阑 4 档，距离和偏心量保持不变。'),precision,'wave'],...groups.map(q=>[q.w+' nm · 负 '+q.n+' 正 '+q.m,q.sparse?'过零处相邻电压相差超过 0.03 V。在最靠近零的正负电流点之间每隔约 0.01 V 补测。':'电流为正则减压，为负则加压。先大步找零，再每次改约 0.01 V 取点，保留正负号。',q.ok,s.wave===wave.indexOf(q.w)?v?'fine':'volts':'wave'])]},

@@ -21,13 +21,13 @@ function sequenceIssue(b,p,f){
  const first=b[0],dir=b.length>1?Math.sign(b[1].v[1]-first.v[1]):0
  for(let j=0;j<b.length;j++){
   const q=b[j]
-  if(!p&&(Math.abs(f-q.v[2])>.0011||q.v[2]!==first.v[2]))return '测点频率不一致，或偏离五次均频。锁定均频后重测。'
+  if(!p&&(Math.abs(f-q.v[2])>.0071||q.v[2]!==first.v[2]))return '测点频率不一致，或偏离五次均频。锁定均频后重测。'
   if(q.s.stage!==first.s.stage)return '异向线和同向线的间距不同。六点请统一记录类型。'
   if(!j)continue
   const dx=q.v[1]-b[j-1].v[1]
   if(dx*dir<=0)return '测点有重复或折返。选定一个方向依次读取六点。'
   if(p&&Math.abs(dx)<3-1e-8)return '计时相邻测点至少相隔 3 mm。'
-  if(!p&&Math.abs(Math.abs(dx)-speed/first.v[2]*(q.s.stage===2?1:.5))>=.32)return '检查是否跳过相邻测点、重读同一个峰，或混用了两种斜率间隔。'
+  if(!p&&Math.abs(Math.abs(dx)-speed/first.v[2]*(q.s.stage===2?1:.5))>=.60)return '检查是否跳过相邻测点、重读同一个峰，或混用了两种斜率间隔。'
  }
  // The carriage can approach increasing drum readings from the wrong side.
  // Both directions are legitimate. Their take-up offsets must not be mixed.
@@ -71,7 +71,7 @@ export default function make(variant=0,task=0){
  evaluate(s){
  let f=freq(s),x=s.dist+s.lash,phase=tau*x*f/speed+.64+.55*jitter(s,70),
  center=fr+.12*jitter(s,71)+.012*Math.sin(x*.63),df=f-center,
- line=Math.abs(Math.sin(phase))<.078,
+ line=Math.abs(Math.sin(phase))<=.16,
  resp=1/(1+(df/.095)**2)+.17/(1+((df-1.04)/.19)**2),
  drive=s.on&&net(s,'tx','s1'),contact=!s.loose||Math.sin(11*s.time)>.4,
  signal=drive&&contact?(s.mode?.28:s.amp*.0057*resp*(.65+.35*Math.cos(2*phase-.82)))*Math.sqrt(115/x):0,
@@ -82,8 +82,8 @@ export default function make(variant=0,task=0){
  ok=pairs(s,p?pulse:cont)&&s.wires.length===(p?4:3),time=times[s.tb],tuning=!p&&!s.stage,
  start=x*1000/speed/time+s.hor,end=start+150/time,
  issues=[],visible=b>.65&&b+Math.abs(s.pos)<4&&(p||Math.abs(s.hor)<3.8),
- trig=isXY||Math.abs(s.trig)<(s.ch===0?a:b),peak=resp>.83&&resp*(.65+.35*Math.cos(2*phase-.82))>=.97*Math.max(...Array.from({length:17},(_,i)=>{let e=(i-8)*.005;return (.65+.35*Math.cos(2*(phase+(e-df)*tau*x/speed)-.82))/(1+(e/.095)**2)})),
- target=xy?line:Math.cos(2*phase-.82)>.988
+ trig=isXY||Math.abs(s.trig)<(s.ch===0?a:b),peak=resp>.76&&resp*(.65+.35*Math.cos(2*phase-.82))>=.90*Math.max(...Array.from({length:17},(_,i)=>{let e=(i-8)*.005;return (.65+.35*Math.cos(2*(phase+(e-df)*tau*x/speed)-.82))/(1+(e/.095)**2)})),
+ target=xy?line:Math.cos(2*phase-.82)>=.92
  if(!ok)issues.push('测量架温度表右侧，左接收输出、右发射输入。'+(p?'S₂ 送入接收换能器口，接收波形另接 Y。':'S₂ 直接送 Y。')+'发射换能器接 S₁，发射波形接 X，移除多余线。')
  if(!s.on||!s.scope)issues.push('开启两台电源。')
  if(!!s.mode!==p)issues.push(p?'切脉冲计时。':'切连续波。')
@@ -110,8 +110,8 @@ export default function make(variant=0,task=0){
  return [['接同轴线',p?'发射两口接 S₁ 和 X。S₂ 接接收换能器，接收波形接 Y。':'前两口接 S₁ 和 X。S₂ 直接接 Y。',o.ok,'tx'],
  ['看接收波','开启两机，AC，先用 CH2。'+(p?'切脉冲和 100 μs/div，调接收增益。':'连续波，调频与量程使正弦波清晰。'),!!(o.ok&&s.scope&&s.on&&s.ac===0&&s.ch&&!!s.mode===p&&!s.loose&&o.trig&&o.b>.65&&o.b+Math.abs(s.pos)<4&&(!p||o.stable)),'ch'],
  ...(!p?[['五次寻峰','类别 0，固定位置扫频。分别记录五处最高峰。完成 '+a.length+'/5。',a.length===5,'f'],
- ['锁定均频','切换记录类型，固定在五次均频'+(a.length===5?' '+f.toFixed(3)+' kHz':'')+'。',!!s.stage&&Math.abs(freq(s)-f)<=.0011&&a.length===5,'stage']]:[]),
- ['确定测点',p?'类别 1，包络完整、计数稳定。':xy?'切 X-Y。类别 1 每次异向，类别 2 只读同向（2π）。':'类别 1，找接收振幅局部最大。',o.valid&&!!s.stage,'dist'],
+ ['锁定均频','切换记录类型，固定在五次均频'+(a.length===5?' '+f.toFixed(3)+' kHz':'')+'。',!!s.stage&&Math.abs(freq(s)-f)<=.0071&&a.length===5,'stage']]:[]),
+ ['确定测点',p?'类别 1，包络完整、计数稳定。':xy?'切 X-Y。类别 1 每次异向，类别 2 只读同向（2π）。':'类别 1，找接收振幅峰顶附近即可。',o.valid&&!!s.stage,'dist'],
  ['六点逐差',why||'保持方向和记录类型，主尺加鼓轮估读至千分之一毫米。',!!b,'dist']]
  },
  analyze(rows){

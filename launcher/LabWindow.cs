@@ -208,6 +208,7 @@ namespace Zhiheng {
             string action;
             try {action=a.TryGetWebMessageAsString();} catch(ArgumentException){return;}
             Later(delegate {
+                if(action!=null&&action.StartsWith("coach:",StringComparison.Ordinal)){CoachMessage(action);return;}
                 switch(action) {
                     case "guide":OpenReference(Resources.Guide);break;
                     case "back":if(Core.CanGoBack)Core.GoBack();break;

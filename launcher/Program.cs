@@ -12,8 +12,8 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyCompany("知衡")]
 [assembly: AssemblyDescription("知衡 · 大学物理实验桌面应用")]
 [assembly: AssemblyProduct("知衡 · 大学物理实验复习系统")]
-[assembly: AssemblyVersion("2.3.0.0")]
-[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.4.1.0")]
+[assembly: AssemblyFileVersion("2.4.1.0")]
 namespace Zhiheng {
     internal static class Program {
         internal const string Title = "知衡 · 大学物理实验";

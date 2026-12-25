@@ -36,15 +36,15 @@ export default function make(variant=0,task=0){
  drift=(2-s.focus)/s.focus,parallax=Math.abs(drift)*6,
  u=x+100+D*Math.tan(2*s.yaw*deg),v=50+8*jitter(s,11)+y+D*Math.tan((2*s.tilt+s.pitch)*deg)+ds+(s.eyeShift||0)*drift,
  issues=[],aim=Math.abs(x)<10&&Math.abs(y)<10,see=Math.abs(u)<13&&v>=0&&v<=250,
- sharp=Math.abs(s.focus-2)<=.065&&Math.abs(s.eye-52)<=6,
- clear=sharp&&parallax<=.1,ok=!s.cap&&aim&&see&&clear&&s.lock
+ sharp=Math.abs(s.focus-2)<=.085&&Math.abs(s.eye-52)<=10,
+ clear=sharp&&parallax<=.26,ok=!s.cap&&aim&&see&&clear&&s.lock
  if(s.cap)issues.push('先取下物镜盖。')
  if(!aim)issues.push('沿准星看镜框。'+(Math.abs(y)>=10?(y>0?'镜筒偏高，降低支架或俯仰。':'镜筒偏低，抬高支架或俯仰。'):'')+(Math.abs(x)>=10?(x>0?'底座向左移。':'底座向右移。'):''))
  if(!s.lock)issues.push('调好高度后重新锁紧支架。')
  if(aim&&!see)issues.push('已对镜。'+(Math.abs(u)>=13?(u>0?'水平偏转往负向调。':'水平偏转往正向调。'):'')+(v<0?'反射偏低，增大仰角。':v>250?'反射偏高，减小仰角。':''))
- if(Math.abs(s.eye-52)>6)issues.push('叉丝模糊。单独调目镜，先让黑线边缘变清楚。')
- if(Math.abs(s.focus-2)>.065)issues.push('物镜先找 1 m 镜框，再对焦到镜后虚像。')
- if(sharp&&!clear)issues.push('尺像看似清晰，上下移动眼睛时相对叉丝仍会移动超过 0.1 mm。微调物镜消除视差。')
+ if(Math.abs(s.eye-52)>10)issues.push('叉丝模糊。单独调目镜，先让黑线边缘变清楚。')
+ if(Math.abs(s.focus-2)>.085)issues.push('物镜先找 1 m 镜框，再对焦到镜后虚像。')
+ if(sharp&&!clear)issues.push('尺像看似清晰，上下移动眼睛时相对叉丝仍有可见移动。微调物镜消除视差。')
  if(!task&&s.mass)issues.push('本项只读预载。把追加砝码卸回零。')
  let margin=v>=15&&v<=80
  if(ok&&!s.mass&&!margin)issues.push('调小镜仰角至尺的低段，预留加载空间。')
@@ -116,7 +116,7 @@ function view(c,w,h,s,o,near){
  c.translate(o.x-o.u/2,o.v/2-o.y);c.scale(.5,.5)
  c.drawImage(virtualRuler(),-16,-251,32,252)
  c.restore()
- c.filter=blur(Math.max(0,Math.abs(s.eye-52)-4)*.45)
+ c.filter=blur(Math.max(0,Math.abs(s.eye-52)-6)*.45)
  c.fillStyle='#171718';c.fillRect(-300,-1,600,2);c.fillRect(-1,-300,2,600)
  if(near){c.beginPath();c.moveTo(-13,80);c.lineTo(0,0);c.lineTo(13,80);c.fill()}
  finish(c)

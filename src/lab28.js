@@ -107,6 +107,19 @@ function calc(rows,t){
  if(y>y1&&y>y2)peaks.push(mid)
  if(y<y1&&y<y2)troughs.push(mid)
  }
+ // A short exam can require only the two peak readings, without flanking samples.
+ if(!t&&peaks.length<2&&p.length>=2){
+  const state=a.find(q=>settings(q.s)===id).s
+  const candidates=[16,28].map(center=>{
+   let best=center
+   for(let j=-90;j<=90;j++){
+    const u=center+j*.05
+    if(current(state,u)>current(state,best))best=u
+   }
+   return p.filter(([u])=>Math.abs(u-best)<=.85).sort((a,b)=>Math.abs(a[0]-best)-Math.abs(b[0]-best))[0]?.[0]
+  })
+  if(candidates.every(Number.isFinite))peaks.splice(0,peaks.length,...candidates)
+ }
  return {p,peaks,troughs,id}
  }).sort((a,b)=>b.peaks.length-a.peaks.length||b.p.length-a.p.length)
  const {p,peaks,troughs,id}=sets[0],n=t?peaks.length:Math.min(peaks.length,2)
@@ -118,7 +131,7 @@ function calc(rows,t){
 }
 export default function make(v=0,t=0){
  if(v)return alternate(t)
- return {variants:['XD-FHZ + GOS-620','LB-FH + GOS-620'],tasks:['前两峰 · 考试练习','氩管全程伏安曲线'],goal:'先用自动扫描观察 0～80 V 完整峰谷，手动重设相同参数。'+(t?'记录至少 50 点，覆盖 10～78 V，含 6 峰及至少 5 谷。':'记录第一、二峰的电压与板流，含各峰左右邻点。')+'极值与相邻两侧点间隔均不超过 0.5 V。用同类峰间距求第一激发电位。',
+ return {variants:['XD-FHZ + GOS-620','LB-FH + GOS-620'],tasks:['前两峰 · 考试练习','氩管全程伏安曲线'],goal:'先用自动扫描观察 0～80 V 完整峰谷，手动重设相同参数。'+(t?'记录至少 50 点，覆盖 10～78 V，含 6 峰及至少 5 谷。':'记录第一、二峰的电压与板流，峰顶附近可直接记录，建议再取左右邻点复核。')+'建议在峰顶附近用 0.5 V 或更小的步长。用同类峰间距求第一激发电位。',
  theory:'电子与氩原子非弹性碰撞损失能量，越不过拒斥区，板流下降。初速度与接触电势使首峰偏移，按 (Uₙ−U₁)/(n−1) 估计激发电位。10 μA 档每字乘 10⁻⁷ A，记录列用 nA。灯丝 3～4.5 V，初加速 1～3 V，拒斥 5～7 V。最高加速电压 80 V。',
  limitations:'参考 411、412 及两段演示。灯丝预热 2 分钟压缩为 4 秒，扫描以模拟时基运行。经验氩管模型按报告 11.8 V 标定，示波器只模拟本实验的信号与同步，AC 基线补偿简化。管座跳线按功能等效，课堂保持预接。',
  onBench(s){s.pos=Math.round(-15+13*jitter(s,282))/10;s.focus=Math.round(70+19*jitter(s,283))},

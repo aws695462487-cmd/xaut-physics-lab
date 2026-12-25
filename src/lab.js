@@ -1,3 +1,6 @@
+import {mountTaskPage} from './taskPage.js'
+import {mountDesk,sealSheet} from './examDesk.js'
+import {mountCoach} from './coach.js'
 import {movingCoil,measured} from './needle.js'
 import {holdPanel} from './hold.js'
 import {challenge} from './faults.js'
@@ -31,12 +34,15 @@ export function lab(el,params,fault=null){
  const id=+labKey,make=makers[id],a=labs[id]
  if(!a||!make){el.innerHTML='<h2>请选择有效的实验</h2>';return}
  const vi=clamp(+variant||0,0,make().variants.length-1),ti=clamp(+task||0,0,make(vi).tasks.length-1),mode=fault?4:clamp(+kind||0,0,3)
- const route=[id,vi,ti,mode].join('/'),p=make(vi,ti)
+ const route=[id,vi,ti,mode].join('/')
  const guide=mode===0||mode===3,exam=mode===2
  const ticket=exam&&Number.isSafeInteger(+params[4])&&+params[4]>0?+params[4]:0
  const paper=ticket&&db.papers.find(s=>s.start===ticket&&s.pair?.route===route)
  const key=ticket?route+'/'+ticket:route
- if(ticket&&!paper&&!db.drafts[key]){go('exams');return}
+ const sheet=ticket&&db.sheetActive?.start===ticket&&db.sheetActive?.route===route?db.sheetActive:null
+ const p=make(vi,ti,sheet?.profile)
+ let desk,coach
+ if(ticket&&!paper&&!sheet&&!db.drafts[key]){go('exams');return}
  if(paper?.pair?.result){go('round/'+ticket);return}
  const problem=fault?challenge(fault,p):null
  let diagnosis,compare,practice
@@ -48,6 +54,7 @@ export function lab(el,params,fault=null){
  if(ticket)d.ticket=ticket
  if(exam&&d.blind==null&&db.config.hideExamReadings)d.blind=true
  const limit=60*(paper?.pair?.minutes||db.config.labTime||25)
+ if(sheet){d.began=sheet.start;d.finish=sheet.end}
  if(exam&&!d.finish){d.began=Date.now();d.finish=d.began+limit*1000}
  save(exam)
  const demo=guide?demoFor(id,vi,ti,p):null
@@ -64,8 +71,8 @@ export function lab(el,params,fault=null){
  let curve=p.analyze(rows),seenIssues=new Set(),lastRecord=0
  const labRoute=(l,v,t,m)=>'lab/'+[l,v,t,m].join('/')
  const timeLeft=()=>Math.max(0,Math.ceil((d.finish-Date.now())/1000))
- const renderTop=()=>'<header class="labtop">'+ib(ticket?'返回联考':'回实验列表','exit','ArrowLeft','backBtn')+'<div class="titleGroup"><small>实验 '+pad(id)+'</small><strong>'+esc(a.name)+'</strong></div>'+
- (fault?'<div class="demoName">故障排查　/　'+esc(fault.title)+'</div>':'<div class="pickers"><select aria-label="设备版本" id="versions" '+(ticket||p.variants.length===1?'disabled':'')+'>'+options(p.variants,vi)+'</select><select aria-label="实验任务" id="tasks" '+(ticket?'disabled':'')+'>'+options(p.tasks,ti)+'</select><select aria-label="练习模式" id="modes" '+(ticket?'disabled':'')+'>'+options(ticket?[...modes.slice(0,2),'配套实操']:modes,mode)+'</select></div>')+'<div class="timer">'+icon('Timer')+'<b id="elapsed">00:00</b></div>'+
+ const renderTop=()=>'<header class="labtop">'+ib(sheet?'保存并返回模拟考试':ticket?'返回联考':'回实验列表','exit','ArrowLeft','backBtn')+'<div class="titleGroup"><small>实验 '+pad(id)+'</small><strong>'+esc(a.name)+'</strong></div>'+
+ (sheet?'<div class="deskIdent">'+esc(sheet.code+'　'+p.variants[vi])+'</div>'+btn('收起试卷','paperToggle','soft'):fault?'<div class="demoName">故障排查　/　'+esc(fault.title)+'</div>':'<div class="pickers"><select aria-label="设备版本" id="versions" '+(ticket||p.variants.length===1?'disabled':'')+'>'+options(p.variants,vi)+'</select><select aria-label="实验任务" id="tasks" '+(ticket?'disabled':'')+'>'+options(p.tasks,ti)+'</select><select aria-label="练习模式" id="modes" '+(ticket?'disabled':'')+'>'+options(ticket?[...modes.slice(0,2),'配套实操']:modes,mode)+'</select></div>')+(!__COURSE_PACK__&&exam?btn('任务单','paperToggle','soft'):'')+btn('AI 助教','coach','coachBtn')+'<div class="timer">'+icon('Timer')+'<b id="elapsed">00:00</b></div>'+
  (!exam&&!fault?(__COURSE_PACK__?btn('视频跟练','follow','soft','Play'):'')+ib('原理与公式','references','BookOpen'):'')+ib('操作说明','help','HelpCircle')+btn(fault?'检验修复':exam?'提交试卷':'结束与复盘',fault?'judge':'finish','primary','ClipboardCheck')+'</header>'
  const activeTabs=()=>[...(fault?[['diagnosis','排查','Search']]:[]),...(guide?[['guide','引导','Route']]:[]),['control','调节','SlidersHorizontal'],...(ports.length?[['port','接线','Plug']]:[]),...(fault?[]:[['data','记录','Table2'],['analysis','处理','ChartSpline']])]
  el.innerHTML='<div class="lab">'+renderTop()+'<div class="labbody"><div class="labLeft"><div id="stage"><div id="world"></div>'+
@@ -77,10 +84,15 @@ export function lab(el,params,fault=null){
  const $l=q=>$(q,el)
  const panel=$l('#panel')
  const body=$l('.labbody')
- function switchTo(l,v,t,m){
-  save(true);go(labRoute(l,v,t,m))
+ if(sheet){
+  $l('.lab').classList.add('deskLab')
+  $l('.goal .over').textContent='实验台'
+  $l('.goal p').textContent=id===17?'按卷面要求调出波形与图形，分别留存操作，无需额外抄录波形码。':id===1?'按卷面要求调节望远镜，完成后留存操作。':id===7&&sheet.list.some(k=>['7-108','7-105'].includes(k))?'按卷面要求调出 X-Y 图。记录类型选同向直线（2π），保持频率不变，沿一个方向连续测量。':id===28?'自动扫描后切换到手动测量，按卷面记录两峰的电压与板流。':id===9&&vi?'按卷面记录室温与定标数据。定标记 0，热敏记 1。':p.goal
  }
- if(!fault){
+ function switchTo(l,v,t,m){
+  save(true);go(__COURSE_PACK__&&m===2?'exams/'+l:labRoute(l,v,t,m))
+ }
+ if(!fault&&!sheet){
  $l('#versions').onchange=e=>{const v=+e.target.value;switchTo(id,v,Math.max(0,make(v).tasks.indexOf(p.tasks[ti])),mode)}
  $l('#tasks').onchange=e=>switchTo(id,vi,+e.target.value,mode)
  $l('#modes').onchange=e=>switchTo(id,vi,ti,+e.target.value)
@@ -101,6 +113,7 @@ export function lab(el,params,fault=null){
   if(text!==lastObs){$l('#readings').innerHTML=text||'<small>从目镜或仪表直接读数</small>';lastObs=text}
  }
  function remember(text,type='act',changeKey,row,ends,continuous=false){
+  coach?.action(text,type,changeKey,continuous)
   const now=d.elapsed,prev=d.log.at(-1)
   const step=(prev?.step||0)+1
   const line={t:Math.round(now),text,type,step}
@@ -144,7 +157,7 @@ export function lab(el,params,fault=null){
   const c=p.controls[k]
   if(!c||ending||closed)return
   const fine=id===32&&s.span&&c.button
-  const steps=ms<1300?1:ms<2300?(fine?5:1):fine?35:c.button?1:5
+  const steps=id===23&&k==='angle'?(ms<1700?1:2):ms<1300?1:ms<2300?(fine?5:1):fine?35:c.button?1:5
   change(k,s[k]+direction*(c.button?1:steps*c.step),!first,steps)
  }
  let traceIndex=-1
@@ -287,6 +300,7 @@ export function lab(el,params,fault=null){
   panel.scrollTop=0
  }
  function updateCount(){
+  desk?.update(true)
   $l('#rowcount').textContent=fault?'故障 '+pad(fault.n+1):rows.length+' 条记录'
  }
  function analyze(){
@@ -346,7 +360,7 @@ export function lab(el,params,fault=null){
    '<label class="blockLabel">提交数值 · '+esc(a.label||'实验结果')+'<input id="result" value="'+esc(d.answer)+'" placeholder="请输入计算结果" inputmode="decimal"></label>'+
    '<label class="blockLabel">计算过程与实验笔记<textarea id="memo" placeholder="公式、单位、有效数字及误差来源…">'+esc(d.note)+'</textarea></label>'+
    (exam?'<p class="sub">交卷后显示参考计算与错误分析。</p>':'<details '+(guide?'open':'')+'><summary>查看计算过程</summary><p>'+esc(a.text)+'</p>'+(Number.isFinite(a.result)?'<strong>'+esc(a.label)+'　'+fmt(a.result,7)+'</strong>':'')+'</details><details><summary>公式与仪器参数</summary><p>'+esc(p.theory)+'</p></details>')+
-   '<div class="row wrap">'+btn('数据表','table','','Table2')+btn('结束与复盘','finish','primary','ClipboardCheck')+'</div>'
+   '<div class="row wrap">'+btn('数据表','table','','Table2')+btn(sheet?'提交整卷':'结束与复盘','finish','primary','ClipboardCheck')+'</div>'
  }
  function removeRow(i){
   rows.splice(i,1);d.worksheet?.selected?.splice(i,1);remember('删除第 '+(i+1)+' 行');analyze()
@@ -413,7 +427,7 @@ export function lab(el,params,fault=null){
   if(ending)return
   ending=true
   if(!expired){
-   if(!await ask(exam?'确认交卷？':'结束本次操作？',(d.manual?'仍有一行未写入。':'')+(!d.answer.trim()?'还没有填写结论数值。':'')+'已记录 '+rows.length+' 行。提交后可以查看评分和操作回放。','提交并复盘')){ending=false;return}
+   if(!await ask(sheet?'确认整卷交卷？':exam?'确认交卷？':'结束本次操作？',sheet?desk.message():(d.manual?'仍有一行未写入。':'')+(!d.answer.trim()?'还没有填写结论数值。':'')+'已记录 '+rows.length+' 行。提交后可以查看评分和操作回放。','提交并复盘')){ending=false;return}
   }
   if(closed)return
   check=p.check(s,o,rows);curve=p.analyze(rows)
@@ -422,9 +436,11 @@ export function lab(el,params,fault=null){
   const ready=Number.isFinite(curve.result)&&n===check.length
   const marks=[Math.round(60*n/Math.max(1,check.length)),Math.round((ready?20:10)*valid/Math.max(rows.length,1)),correct?(ready?20:10):0]
   const record={id,vi,ti,mode,worksheet:d.worksheet,assisted:!!d.training||!!d.assisted||rows.some(r=>r.example),training:d.training,at:Date.now(),title:p.tasks[ti],variant:p.variants[vi],marks,score:marks.reduce((a,b)=>a+b),checks:check,expired,answer:d.answer,note:d.note,elapsed:d.elapsed,issues:o.issues,rows:clone(rows),log:d.log.slice(-300),s:clone(s)}
-  if(ticket)savePair(record,ticket)
+  coach?.seal(record)
+  if(sheet)sealSheet(sheet,record)
+  else if(ticket)savePair(record,ticket)
   db.attempts.unshift(record);db.attempts=db.attempts.slice(0,80)
-  if(!record.assisted){
+  if(!record.assisted&&!sheet){
    const taskKey=[id,vi,ti].join('/')
    db.labBest??={};db.labBest[taskKey]=Math.max(db.labBest[taskKey]||0,record.score)
    if(exam){db.labExamBest??={};db.labExamBest[taskKey]=Math.max(db.labExamBest[taskKey]||0,record.score)}
@@ -432,11 +448,12 @@ export function lab(el,params,fault=null){
   delete db.drafts[key];save(true)
   $$('dialog[open]').forEach(x=>x.close())
   // A completed attempt must not become a fresh timer via the Back button.
-  location.replace('#report/'+record.at)
+  location.replace(sheet?'#sheet/'+sheet.start:'#report/'+record.at)
  }
  function reset(){
   if(fault){delete db.faultDrafts[fault.n];save(true);go('repair/'+fault.n);return}
-  if(exam)db.drafts[key]={...emptyState(p,s.bench),ticket:d.ticket,blind:d.blind,finish:d.finish,elapsed:d.elapsed,began:d.began}
+  if(sheet)sheet.pins={}
+  if(exam)db.drafts[key]={...emptyState(p,s.bench),coach:d.coach,ticket:d.ticket,blind:d.blind,finish:d.finish,elapsed:d.elapsed,began:d.began}
   else if(mode===1)db.drafts[key]={...emptyState(p,s.bench),blind:d.blind}
   else delete db.drafts[key]
   save(true);go('lab/'+key)
@@ -455,7 +472,9 @@ export function lab(el,params,fault=null){
  }
  const off=act(el,async(action,b)=>{
   const [what,k]=action.split(':')
-  if(what==='exit')go(fault?'faults':ticket?'round/'+ticket:exam?'exams':'labs')
+  if(what==='coach')coach.toggle()
+  else if(what==='paperToggle')desk?.toggle()
+  else if(what==='exit')go(sheet?'exams':fault?'faults':ticket?'round/'+ticket:exam?'exams':'labs')
   else if(what==='bench'&&mode===1)chooseBench(id,s.bench||0,n=>{
    if(closed)return
    db.drafts[key]={...emptyState(p,n),blind:d.blind}
@@ -518,8 +537,8 @@ export function lab(el,params,fault=null){
   const x=e.target
   if(x.dataset.range)change(x.dataset.range,+x.value)
   if(x.dataset.manual!=null&&d.manual)d.manual.v[+x.dataset.manual]=x.value
-  if(x.id==='result')d.answer=x.value
-  if(x.id==='memo')d.note=x.value
+  if(x.id==='result'){d.answer=x.value;coach?.action('提交数值 '+x.value,'answer','result',true)}
+  if(x.id==='memo'){d.note=x.value;coach?.action('编辑计算过程','answer','memo',true)}
   if(x.id==='autoread')db.config.auto=x.checked
   save()
  }
@@ -569,11 +588,15 @@ export function lab(el,params,fault=null){
  }
  const visChange=()=>{last=performance.now()}
  document.addEventListener('visibilitychange',visChange)
+ const inspect=()=>({state:s,o,checks:p.check(s,o,rows)})
+ if(sheet)desk=mountDesk(el,sheet,p,d,{read:inspect,log:remember,answer:k=>coach?.action('修改卷面作答 '+k,'answer',k,true),measure:record=>record?sample():showTab('data')})
+ if(!__COURSE_PACK__&&exam)desk=mountTaskPage(el,p,d,()=>showTab('data'),()=>showTab('analysis'))
+ coach=mountCoach(el,{read:inspect,p,d,id,vi,ti,exam,sheet,name:a.name,task:p.tasks[ti]})
  updateCount();showTab(tab);timed();refresh(true)
  if(fault?.screen!=null)viewScreen(fault.screen)
  raf=requestAnimationFrame(loop)
  return ()=>{
-  closed=true;off();disposeHold();el.onchange=el.oninput=null;document.removeEventListener('keydown',keyboard)
+  closed=true;desk?.dispose();coach?.dispose();off();disposeHold();el.onchange=el.oninput=null;document.removeEventListener('keydown',keyboard)
   document.removeEventListener('visibilitychange',visChange);practice?.dispose();compare?.leave();scope.destroy()
   cancelAnimationFrame(raf);stage.destroy();save(true)
  }

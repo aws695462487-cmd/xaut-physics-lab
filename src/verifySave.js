@@ -7,6 +7,7 @@ import {migratePanel} from './physics.js'
 import {cases} from './faults.js'
 import makers from './makers.js'
 import {recallIndex} from './recallOnly.js'
+import {sets} from './examSet.js'
 import {index} from './bank.js'
 function ensure(v){if(!v)throw new Error('学习存档的数据结构不完整。')}
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)
@@ -45,6 +46,11 @@ function paper(s){
  if(s.bundle!=null)ensure(Number.isInteger(s.bundle)&&s.bundle>=0&&s.bundle<11)
 }
 function lab(a,id,v,t,draft){
+ if(a.coach){
+  const c=a.coach
+  ensure(Number.isSafeInteger(c.checked)&&c.checked>=0&&Array.isArray(c.messages)&&Array.isArray(c.pending))
+  ensure([...c.pending,...c.messages].every(x=>obj(x)&&typeof x.text==='string'&&Number.isFinite(x.at)))
+ }
  if(a.ticket)ensure(Number.isSafeInteger(a.ticket))
  const make=makers[id]
  ensure(typeof make==='function'&&[id,v,t].every(Number.isInteger)&&make().variants[v]&&make(v).tasks[t])
@@ -83,6 +89,16 @@ export function verifySave(a){
  for(const v of Object.values(a.notes))ensure(typeof v==='string')
  for(const k of ['labTime','paperTime','speed'])if(a.config[k]!=null)ensure(Number.isFinite(a.config[k])&&a.config[k]>0)
  if(a.lastQuiz)ensure(typeof a.lastQuiz==='string'&&/^[\w-]+$/.test(a.lastQuiz))
+ if(a.sheetHistory)ensure(Array.isArray(a.sheetHistory)&&a.sheetHistory.length<=45)
+ for(const s of [...(a.sheetHistory||[]),...(a.sheetActive?[a.sheetActive]:[])]){
+  paper(s);routeValid(s.route)
+  const spec=sets.find(x=>x.code===s.code),[id,v,t]=s.route.split('/').map(Number)
+  ensure(spec&&id===spec.id&&t===spec.t&&(id!==9||v===spec.v)&&s.profile===spec.profile&&spec.items.map(q=>q.key).join(',')===s.list.join(','))
+  if(a.sheetActive!==s)ensure(obj(s.auto)&&Array.isArray(s.rows))
+  ensure(typeof s.code==='string'&&/^[ABC][0-9]{2}$/.test(s.code)&&obj(s.pins)&&obj(s.flags)&&Number.isSafeInteger(s.start))
+  for(const v of Object.values(s.pins))ensure(Array.isArray(v.readings)&&v.readings.every(z=>Array.isArray(z)&&z.length===2))
+  if(s.rows)ensure(Array.isArray(s.rows)&&s.rows.every(r=>Array.isArray(r.v)))
+ }
  if(a.paper)paper(a.paper)
  a.papers.forEach(paper)
  Object.values(a.study).forEach(paper)

@@ -45,7 +45,7 @@ function evaluate(s){
  const v=[f,u,i,a],d=[f.toFixed(3),u.toFixed(1).padStart(4,'0'),i.toFixed(3),a>1999?'1   ':String(a).padStart(4,'0')]
  return {issues,values:s.power?v:[null,null,null,null],d,valid:!!(!s.coil&&ok&&on&&f&&u&&(s.mode||cap>=emission)&&Math.abs(f-s.heat)<=.0001&&a<=1999),readings:['灯丝 IF','阳极 UA','励磁 IS','阳极 IA'].map((x,j)=>[x,s.power?d[j]+[' A',' V',' A',' μA'][j]:'—'])}
 }
-function calc(rows,t){
+function calc(rows,t,targetF=.72){
  const a=good(rows).filter(r=>r.s.mode===+!!t).map(r=>r.v)
  if(!t){
  const groups=F.map((f,j)=>{
@@ -58,7 +58,7 @@ function calc(rows,t){
  text:groups.map(g=>g.x.toFixed(3)+' A · '+g.n+' 点 '+(Number.isFinite(g.b)?'lg I₀ = '+g.b.toFixed(4)+'，I₀ = '+(10**g.b).toFixed(2)+' μA':'')+(g.ok?'':'，补测 ≥4 V 并拉开间距')).join('\n')+(points.length===4?'\n二次拟合斜率 '+m.toFixed(4)+'，W = '+(-m*1000*bk*Math.LN10).toFixed(3)+' eV':'')}
  }
  const groups=(t===1?[5]:[5,4,3,2,1]).map(x=>{
- const p=unique(a.filter(v=>v[1]===x&&v[0]===.72),2).map(v=>v.slice(2))
+ const p=unique(a.filter(v=>v[1]===x&&v[0]===targetF),2).map(v=>v.slice(2))
  const y=p[0]?.[0]===0?p[0][1]:null,c=y?crossing(p,y/4):null
  const left=p.findLast(q=>q[1]>=y/4),right=p.find(q=>q[1]<=y/4)
  const gap=c!==null&&left&&right?right[0]-left[0]:0
@@ -70,10 +70,11 @@ function calc(rows,t){
  return {groups,plot:t===1||points.length<2?{points:groups.find(g=>g.n&&!g.ok)?.p||groups.find(g=>g.n)?.p||[],x:'IS / A',y:'IA / μA'}:{points,line:true,x:'Ic² / A²',y:'UA / V'},result:t===1?(groups[0].ok?groups[0].c:null):points.length===5?res:null,label:t===1?'临界励磁电流 / A':'荷质比大小 / (10¹¹ C/kg)',tol:t===1?.003:.03,
  text:groups.map(g=>g.x+' V · '+g.n+' 点 '+(g.y?'平台 '+g.y+' μA，¼ = '+g.y/4+' μA':'缺 IS=0 的平台点')+(g.sparse?'，¼ 两侧相隔 '+g.gap.toFixed(3)+' A，间距过大，需加密':g.c?'，Ic ≈ '+g.c.toFixed(4)+' A':'，未跨过 ¼')+(g.ok?'':'，待补点')).join('\n')+(points.length===5?'\n斜率 '+m.toFixed(3)+' V/A²，|e|/m = '+res.toFixed(3)+' × 10¹¹ C/kg':'')}
 }
-export default function make(v=0,t=0){
+export default function make(v=0,t=0,profile=''){
+ const targetF=profile==='magnet'?.75:.72
  const g='LB-MEP · 面板'
  return {variants:['LB-MEP 金属电子综合实验仪'],tasks:['钨丝逸出功','磁控法 · 单条曲线','磁控法 · 电子荷质比'],
- goal:t?'固定 IF = 0.720 A，'+(t===1?'UA = 5 V 取至少 8 点，求临界励磁电流。':'UA 依次为 5、4、3、2、1 V，每组至少 10 点，求电子荷质比。')+'含零励磁、平台 97% 至 25% 之间至少三点和低于平台 ¼ 的尾段。按 ¼ 平台电流插值，跨越该值的两点间距不超过估计 Ic 的 10%。R = 5.00 mm，β = 0.0102 T/A。':'IF 取 0.650、0.700、0.750、0.800 A，对应 1840、1900、1970、2030 K。kB = 8.617333×10⁻⁵ eV/K。各测至少四组近饱和数据，UA ≥ 4 V，√UA 跨度至少 1.9，外推求钨丝逸出功。',
+ goal:t?'固定 IF = '+targetF.toFixed(3)+' A，'+(t===1?'UA = 5 V 取至少 8 点，求临界励磁电流。':'UA 依次为 5、4、3、2、1 V，每组至少 10 点，求电子荷质比。')+'含零励磁、平台 97% 至 25% 之间至少三点和低于平台 ¼ 的尾段。按 ¼ 平台电流插值，跨越该值的两点间距不超过估计 Ic 的 10%。R = 5.00 mm，β = 0.0102 T/A。':'IF 取 0.650、0.700、0.750、0.800 A，对应 1840、1900、1970、2030 K。kB = 8.617333×10⁻⁵ eV/K。各测至少四组近饱和数据，UA ≥ 4 V，√UA 跨度至少 1.9，外推求钨丝逸出功。',
  theory:t?'固定温度及阳极电压，磁场使电子轨迹弯曲。以 IS=0 的 IA 为平台，取降至平台 ¼ 的 IS 为 Ic，相邻点线性插值。模拟管 R=5.00 mm，B=βIS，β=0.0102 T/A。拟合 UA 对 Ic² 斜率 k，|e|/m = 8k/(βR)²。':'IF 依次对应 1840、1900、1970、2030 K。选择近饱和段，lg IA 对 √UA 拟合截距为 lg I₀。以 μA 统一计量，lg(I₀/T²) 对 1000/T 拟合斜率 m，W = −1000 m ln(10) × 8.617333×10⁻⁵ eV。低压受空间电荷影响，勿直接把零压读数当 I₀。',
  limitations:'参考实拍 421、422 和报告温度表。接线标识简化为同名端，预接后无需拆动。管径与线圈系数是模拟标定值。用热发射、空间电荷上限与经验截止曲线近似，热稳定已加速。10% 是本练习对局部插值间距的要求。',
  route(id1,id2,a,b,c,d){
@@ -92,17 +93,17 @@ export default function make(v=0,t=0){
  ports:Object.fromEntries(pairs.flatMap(([a,b],i)=>[a,b].map((q,j)=>[q,(j?'管座':'电源')+' · '+['灯丝','阴极','阳极','励磁＋','励磁−'][i]]))),initial:{wires:pairs,heat:0,coilBlocked:false},change(s,key,old){s.coilBlocked=key==='coil'&&!!s.power;if(s.coilBlocked)s.coil=old},
  tick(s,dt){const {f}=branches(s);if(f===s.heat)return false;s.heat+=(f-s.heat)*(1-Math.exp(-5*dt));if(Math.abs(f-s.heat)<.0001)s.heat=f;return true},
  evaluate(s){
-  const o=evaluate(s),mode=s.mode===+!!t,filament=t?s.f===.72:F.includes(s.f)
+  const o=evaluate(s),mode=s.mode===+!!t,filament=t?s.f===targetF:F.includes(s.f)
   const voltage=t===1?s.u===5:t===2?[1,2,3,4,5].includes(s.u):s.u>=4
   if(!mode)o.issues.push(t?'红钮弹起时励磁支路不通。按下红钮进入荷质比模式。':'请弹起红钮，断开励磁支路后再测逸出功。')
-  if(!filament)o.issues.push(t?'本组需固定灯丝电流 0.720 A。':'灯丝电流请选择 0.650、0.700、0.750 或 0.800 A。')
+  if(!filament)o.issues.push(t?'本组需固定灯丝电流 '+targetF.toFixed(3)+' A。':'灯丝电流请选择 0.650、0.700、0.750 或 0.800 A。')
   if(!voltage)o.issues.push(t===1?'本曲线要求固定 UA = 5 V。':t===2?'请按 1、2、3、4、5 V 分组，各组内保持 UA 不变。':'外推请使用至少 4 V 的近饱和段。')
   o.valid=o.valid&&mode&&filament&&voltage
   return o
- },columns:['IF / A','UA / V','IS / A','IA / μA'],analyze:r=>calc(r,t),
+ },columns:['IF / A','UA / V','IS / A','IA / μA'],analyze:r=>calc(r,t,targetF),
  check(s,o,r){
- const a=calc(r,t).groups
- return [['检查预接与供电','断电检查，确保线圈套在管外，保持管座与电源同名连接，打开右下角电源。',!s.coil&&!!s.power&&circuit(s,pairs),'power'],['选择模式',t?'按下红钮使励磁接通。':'弹起红钮，确认励磁电流为零。',s.mode===+!!t,'mode'],['稳定热发射',t?'调 IF 至 0.720 A，等数值稳定。':'依次设置题定的四档灯丝电流，等示数稳定。',!!s.power&&circuit(s,pairs)&&(t?s.f===.72:F.includes(s.f))&&Math.abs(s.f-s.heat)<=.0001,'f'],...a.map(q=>[q.x+(t?' V 磁控曲线':' A 外推组')+' · 已录 '+q.n+' 点',q.sparse?'在 ¼ 两侧加密，当前跨距 '+q.gap.toFixed(3)+' A。逐步减小至约 0.005 A。':t?'从 IS=0 开始，先找持续下降，再以约 0.005 A 步进。平台 97% 到 25% 之间取至少三点，越过 ¼ 再补尾段。':'可选 4、9、16、25 V，低温可增至 49、64 V。每组保持 IF 不变。',q.ok,t?'i':'u'])]},
+ const a=calc(r,t,targetF).groups
+ return [['检查预接与供电','断电检查，确保线圈套在管外，保持管座与电源同名连接，打开右下角电源。',!s.coil&&!!s.power&&circuit(s,pairs),'power'],['选择模式',t?'按下红钮使励磁接通。':'弹起红钮，确认励磁电流为零。',s.mode===+!!t,'mode'],['稳定热发射',t?'调 IF 至 '+targetF.toFixed(3)+' A，等数值稳定。':'依次设置题定的四档灯丝电流，等示数稳定。',!!s.power&&circuit(s,pairs)&&(t?s.f===targetF:F.includes(s.f))&&Math.abs(s.f-s.heat)<=.0001,'f'],...a.map(q=>[q.x+(t?' V 磁控曲线':' A 外推组')+' · 已录 '+q.n+' 点',q.sparse?'在 ¼ 两侧加密，当前跨距 '+q.gap.toFixed(3)+' A。逐步减小至约 0.005 A。':t?'从 IS=0 开始，先找持续下降，再以约 0.005 A 步进。平台 97% 到 25% 之间取至少三点，越过 ¼ 再补尾段。':'可选 4、9、16、25 V，低温可增至 49、64 V。每组保持 IF 不变。',q.ok,t?'i':'u'])]},
  views:[['仪器全貌',[240,360,834],[0,138,25]],['四表联读',[0,105,620],[0,78,150]],['电子管',[158,367,205],[0,257,-8]],['接线盒',[-196,520,-372],[0,187,-88]]],build}
 }
 function build(k){

@@ -57,10 +57,46 @@ namespace Zhiheng {
             }
             Note("PASS  "+labs.Length+" equipment setups in 9 labs initialized in desktop WebGL2");
         }
+        async Task TestAssistant(){
+            await Route("lab/23/0/0/2","document.querySelector('.taskPage')");
+            await ClickAction("coach");
+            await JS("var provider=document.querySelector('.agentLine select');provider.value='external';provider.dispatchEvent(new Event('change',{bubbles:true}))");
+            string dir=Path.Combine(Program.Data,"ZhihengLabAssistant","v1");
+            await WaitUntil(()=>Task.FromResult(File.Exists(Path.Combine(dir,"assistant.json"))),"discovery");
+            foreach(var kind in new[]{"ping","review","auto","cancel"}){
+                if(kind=="review"){
+                    await JS("document.querySelector('.coachDrawer textarea').value='当前设置对吗？'");
+                    await ClickAction("send");
+                }else if(kind=="auto"){
+                    await JS("document.querySelector('.coachAuto input').click();document.querySelector('[data-act=\"inc:angle\"]').click()");
+                }else await ClickAction("testAgent");
+                await WaitUntil(()=>Task.FromResult(Directory.GetFiles(dir,"*.request.json").Length==1),"request "+kind,25);
+                string input=Directory.GetFiles(dir,"*.request.json")[0],output=input.Replace(".request.json",".reply.txt");
+                string packet=File.ReadAllText(input);
+                if(!packet.Contains(Path.GetFileName(input).Substring(0,32)))throw new InvalidDataException("id mismatch");
+                if(kind=="cancel"){
+                    await ClickAction("testAgent");
+                }else{
+                    if(kind=="ping"&&!packet.Contains("\"payload\":{}"))throw new InvalidDataException("Unexpected ping payload");
+                    if(kind=="review"&&(!packet.Contains("当前设置对吗")||!packet.Contains("接线")))throw new InvalidDataException("missing context");
+                    if(kind=="auto"&&!packet.Contains("镜臂粗转"))throw new InvalidDataException("missing adjustment");
+                    File.WriteAllText(output+".tmp",kind+" <b>仅文本</b>",new UTF8Encoding(false));
+                    File.Move(output+".tmp",output);
+                }
+                await WaitUntil(()=>Task.FromResult(!File.Exists(input)&&!File.Exists(output)),"cleanup");
+                await WaitFor("!provider.disabled");
+                if(kind=="review"||kind=="auto")await WaitFor("document.querySelector('.coachThread').innerText.includes('"+kind+" <b>仅文本</b>')");
+                if(kind=="auto")await JS("document.querySelector('.coachAuto input').click()");
+                if(kind=="review")await CaptureView("agent");
+            }
+            Note("PASS  task page and external assistant discovery / ping / question / auto / cancellation / cleanup");
+        }
+
+
         async Task SelfTest() {
             try {
                 await WaitFor("document.querySelectorAll('#main .card').length===9",25);
-                await TestInventory();
+                await TestInventory();await TestAssistant();
                 Note("PASS  desktop integration");
             }catch(Exception ex){
                 Note(ex.ToString()); Program.Failure("desktop integration",ex);
@@ -69,4 +105,3 @@ namespace Zhiheng {
         }
     }
 }
-

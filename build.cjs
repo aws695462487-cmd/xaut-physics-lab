@@ -10,8 +10,8 @@ if(full){
  }
 }
 const common={define:{__COURSE_PACK__:String(full),__ORIGINAL_SUBTITLES__:full&&fs.existsSync('src/originalCaptions.json')?file('src/originalCaptions.json'):'{}'},bundle:true,minify:true,charset:'utf8',target:'chrome110',legalComments:'inline'}
-buildSync({...common,entryPoints:['src/app.js'],alias:{'course-data':full?'./src/courseBank.js':'./src/emptyBank.js'},loader:{'.txt':'text'},format:'iife',outfile:'static/app.js'})
-buildSync({...common,stdin:{contents:['base','lab','demo','repair','worksheet','reading','compare','round','responsive','sprint','handbook','replay','corrections','taskList','identify','clips'].map(n=>file('src/'+n+'.css')).join('\n'),loader:'css',resolveDir:process.cwd()},outfile:'static/style.css'})
+buildSync({...common,entryPoints:['src/app.js'],alias:{'exam-curve':full&&fs.existsSync('src/examCurve.js')?'./src/examCurve.js':'./src/emptyCurve.js','course-data':full?'./src/courseBank.js':'./src/emptyBank.js'},loader:{'.txt':'text'},format:'iife',outfile:'static/app.js'})
+buildSync({...common,stdin:{contents:['base','lab','demo','repair','worksheet','reading','compare','round','responsive','sprint','handbook','replay','corrections','taskList','identify','clips','examDesk'].map(n=>file('src/'+n+'.css')).join('\n'),loader:'css',resolveDir:process.cwd()},outfile:'static/style.css'})
 const mark=file('src/app.js').match(/const logo='(.+)'/)[1].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
 fs.writeFileSync('static/mark.svg',mark)
 fs.writeFileSync('第三方许可.txt',['three','lucide','fflate'].map(k=>k+' '+JSON.parse(file('node_modules/'+k+'/package.json')).version+'\n\n'+file('node_modules/'+k+'/LICENSE')).join('\n\n'))

@@ -40,3 +40,6 @@ Thumbs.db
 .vscode/
 .idea/
 /src/originalCaptions.json
+/src/examCurve.js
+*.request.json
+*.reply.txt

@@ -314,6 +314,12 @@ export function station(host,plugin,events={}){
   }
   if(!renderer){force=false;return}
   if(!assembled){assembled=true;if(autoView===0)view(0,true)}
+  // Follow the moving telescope only while in its dedicated eyepiece view.
+  if(device&&plugin.trackingView===autoView){
+   const [,a,b]=views[autoView],target=vec(b),eye=mix(target,vec(a),clamp(1.38/camera.aspect,1,2.8))
+   if(tween){tween.a=eye;tween.b=target}
+   else {camera.position.copy(eye);orbit.target.copy(target);orbit.update()}
+  }
   if(tween){
    const z=clamp((performance.now()-tween.t)/410,0,1),p=z*z*(3-2*z)
    camera.position.lerpVectors(tween.a0,tween.a,p)
